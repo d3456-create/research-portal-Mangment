@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Submission Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+window.XLSXStyle = window.XLSX;
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,'Times New Roman',serif;background:#f5f0e8;color:#1a1a2e;min-height:100vh}
+.hdr{background:#1a2744;border-bottom:3px solid #c8102e}
+.hdr-inner{max-width:1100px;margin:0 auto;padding:0 1.5rem}
+.hdr-top{display:flex;align-items:center;gap:1rem;padding:.9rem 0}
+.hdr-badge{background:#c8102e;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:20px;border-radius:3px;flex-shrink:0}
+.hdr-title{color:#fff;font-size:1.3rem;font-weight:700;line-height:1.2}
+.hdr-sub{color:rgba(255,255,255,.55);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+.nav{display:flex;border-top:1px solid rgba(255,255,255,.1)}
+.nav-btn{padding:.55rem 1.2rem;background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;font-size:.75rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.6);transition:all .15s;font-family:Georgia,serif}
+.nav-btn.on{border-bottom-color:#c8102e;color:#fff}
+.nav-btn:hover{color:#fff}
+.main{max-width:1100px;margin:0 auto;padding:2rem 1.5rem}
+.section-hd{font-size:.68rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#c8102e;border-bottom:2px solid #c8102e;padding-bottom:.3rem;margin-bottom:1.2rem}
+.card{background:#fffdf8;border:1px solid #d4c9b0;border-radius:6px;padding:1.4rem;margin-bottom:1.2rem}
+.card-accent{border-left:4px solid #c8102e}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-bottom:2rem}
+.stat{background:#fffdf8;border:1px solid #d4c9b0;border-radius:6px;padding:1rem;text-align:center}
+.stat-n{font-size:2rem;font-weight:700;color:#c8102e}
+.stat-l{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:#5a5a7a;margin-top:.2rem;font-weight:700}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.9rem}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:.9rem}
+.fld{margin-bottom:.9rem}
+.lbl{font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#5a5a7a;display:block;margin-bottom:.3rem}
+.req::after{content:" *";color:#c8102e}
+.hint{font-size:.75rem;color:#5a5a7a;margin-top:-.4rem;margin-bottom:.8rem;line-height:1.5}
+input,select,textarea{width:100%;padding:.5rem .75rem;border:1.5px solid #d4c9b0;border-radius:4px;font-family:Georgia,serif;font-size:.88rem;background:#fffdf8;color:#1a1a2e;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#c8102e}
+.btn-red{background:#c8102e;color:#fff;border:none;padding:.65rem 1.8rem;font-family:Georgia,serif;font-weight:700;font-size:.9rem;cursor:pointer;border-radius:4px;transition:background .15s}
+.btn-red:hover{background:#a50d25}
+.btn-red:disabled{background:#aaa;cursor:not-allowed}
+.btn-dk{background:#1a2744;color:#fff;border:none;padding:.65rem 1.4rem;font-family:Georgia,serif;font-size:.88rem;cursor:pointer;border-radius:4px;transition:background .15s}
+.btn-dk:hover{background:#253563}
+.btn-out{background:transparent;color:#1a2744;border:1.5px solid #1a2744;padding:.6rem 1.3rem;font-family:Georgia,serif;font-size:.85rem;cursor:pointer;border-radius:4px}
+.btn-out:hover{background:#1a2744;color:#fff}
+.btn-sm{padding:.4rem .8rem;font-size:.78rem}
+.btn-indigo{background:#4f46e5;color:#fff;border:none;padding:.5rem .9rem;font-family:Georgia,serif;font-size:.78rem;cursor:pointer;border-radius:4px;white-space:nowrap;font-weight:700}
+.btn-indigo:hover{background:#4338ca}
+.chip{display:inline-flex;align-items:center;padding:.35rem .9rem;border:1.5px solid #d4c9b0;border-radius:4px;cursor:pointer;font-size:.8rem;font-weight:700;background:#fffdf8;color:#5a5a7a;margin:.2rem .4rem 0 0;transition:all .12s;font-family:Georgia,serif}
+.chip.on{background:#1a2744;color:#fff;border-color:#1a2744}
+.chip.on.red{background:#c8102e;border-color:#c8102e}
+.chip.on.green{background:#16a34a;border-color:#16a34a}
+.upload-z{border:2px dashed #d4c9b0;border-radius:6px;padding:1.1rem;text-align:center;cursor:pointer;transition:border-color .2s}
+.upload-z:hover{border-color:#c8102e}
+.upload-z.has{border-color:#16a34a;background:#f0fff4}
+.badge{display:inline-block;padding:.15rem .5rem;border-radius:3px;font-size:.68rem;font-weight:700;font-family:'Courier New',monospace;margin:.1rem}
+.bidx{background:#e9ecef;color:#495057}
+.success-bar{background:#16a34a;color:#fff;padding:.9rem 1.4rem;border-radius:4px;text-align:center;font-weight:700;margin-bottom:1.2rem;display:none}
+.error-bar{background:#c8102e;color:#fff;padding:.9rem 1.4rem;border-radius:4px;text-align:center;font-weight:700;margin-bottom:1.2rem;display:none}
+.filter-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:.7rem;margin-bottom:1.2rem;align-items:end}
+.pub-title{font-size:1rem;font-weight:700;margin-bottom:.25rem;line-height:1.3}
+.pub-meta{font-size:.82rem;color:#5a5a7a;margin-bottom:.35rem}
+.empty{text-align:center;padding:3rem 1rem;color:#5a5a7a}
+.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:.4rem}
+.dot-green{background:#16a34a}.dot-red{background:#c8102e}.dot-amber{background:#d97706}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1a2744;color:#fff;padding:.8rem 1.4rem;border-radius:6px;font-size:.88rem;font-weight:600;z-index:999;display:none;max-width:320px}
+.pwd-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;align-items:center;justify-content:center}
+.pwd-modal.open{display:flex}
+.pwd-box{background:#fffdf8;border-radius:8px;padding:2rem;width:340px;border:1px solid #d4c9b0}
+.loading{color:#5a5a7a;font-size:.85rem;font-style:italic}
+a{color:#c8102e}
+.sdg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin-top:.5rem}
+.sdg-item{cursor:pointer;border-radius:4px;overflow:hidden;border:2px solid transparent;transition:all .15s;text-align:center}
+.sdg-item:hover{transform:scale(1.06)}
+.sdg-item.on{border-color:#1a2744;box-shadow:0 0 0 2px #1a2744}
+.sdg-box{width:100%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;font-size:.55rem;font-weight:700;color:#fff;line-height:1.15;text-align:center}
+.sdg-num{font-size:.85rem;font-weight:900;display:block}
+
+/* dynamic list rows (Co-PI / installments / publications / patents / copyright / awards) */
+.dyn-add-row{display:grid;gap:.5rem;align-items:end;margin-bottom:.8rem;background:#f5f0e8;border:1px solid #d4c9b0;border-radius:5px;padding:.8rem}
+.dyn-add-row .fld{margin-bottom:0}
+.dyn-list{margin-top:.4rem}
+.dyn-row{display:grid;align-items:center;gap:.6rem;background:#fffdf8;border:1px solid #d4c9b0;border-radius:4px;padding:.55rem .8rem;margin-bottom:.45rem;font-size:.84rem}
+.dyn-row-text{line-height:1.4}
+.x-btn{background:none;border:none;color:#c8102e;font-weight:700;font-size:1rem;cursor:pointer;line-height:1;padding:.2rem .4rem}
+.x-btn:hover{color:#a50d25}
+.empty-hint{color:#5a5a7a;font-size:.8rem;font-style:italic;margin-bottom:.5rem}
+.subcard{border-top:2px dashed #d4c9b0;margin-top:1rem;padding-top:1rem}
+.currency-wrap{position:relative}
+.currency-wrap input{padding-left:1.75rem}
+.currency-wrap .currency-sym{position:absolute;left:.65rem;top:50%;transform:translateY(-50%);color:#5a5a7a;font-weight:700;font-size:.88rem;pointer-events:none}
+
+/* ORCID person profile */
+.profile-card{background:#fffdf8;border:1.5px solid #c7d2fe;border-radius:8px;padding:1.4rem;margin-bottom:1.2rem;display:flex;gap:1.4rem;flex-wrap:wrap;align-items:center}
+.avatar-circle{width:84px;height:84px;border-radius:50%;background:#1a2744;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.7rem;font-weight:700;flex-shrink:0;font-family:Georgia,serif;letter-spacing:.02em}
+.profile-id{flex:1 1 220px;min-width:200px}
+.profile-name{font-size:1.3rem;font-weight:700;color:#1a2744;line-height:1.25}
+.profile-meta{font-size:.85rem;color:#5a5a7a;margin-top:.3rem;line-height:1.6}
+.profile-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;flex:2 1 420px}
+.pstat{background:#f5f0e8;border:1px solid #d4c9b0;border-radius:6px;padding:.6rem .4rem;text-align:center}
+.pstat-n{font-size:1.3rem;font-weight:700;color:#c8102e;line-height:1.1}
+.pstat-l{font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;color:#5a5a7a;font-weight:700;margin-top:.15rem}
+.orcid-table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:.3rem}
+.orcid-table th{background:#1a2744;color:#fff;text-align:left;padding:.5rem .6rem;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em}
+.orcid-table td{padding:.5rem .6rem;border-bottom:1px solid #d4c9b0;vertical-align:top}
+.orcid-table tr:nth-child(even) td{background:#f5f0e8}
+@media print {
+  .hdr, .nav, .filter-row, #orcid-search-input, .btn-indigo, .btn-out, .btn-dk, .btn-red,
+  #orcid-print-btn, .toast, .pwd-modal, #records-list, #rec-count, .empty-hint { display:none !important; }
+  body{background:#fff}
+  .main{max-width:100%;padding:0}
+  .profile-card{border-color:#1a2744}
+  .orcid-table { font-size:.75rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- PASSWORD MODAL -->
+<div class="pwd-modal" id="pwd-modal">
+  <div class="pwd-box">
+    <div style="font-size:1.2rem;font-weight:700;margin-bottom:.3rem">🔒 Download <span id="pwd-college-label">Excel</span></div>
+    <div style="font-size:.85rem;color:#5a5a7a;margin-bottom:1.2rem">Enter the master password to download the <span id="pwd-college-desc">Excel</span> file</div>
+    <div class="fld"><label class="lbl">Master Password</label>
+      <input type="password" id="admin-pwd-input" placeholder="Enter master password..." onkeydown="if(event.key==='Enter')doAdminDownload()">
+    </div>
+    <div id="pwd-err" style="color:#c8102e;font-size:.82rem;margin-bottom:.8rem;display:none">Incorrect password. Try again.</div>
+    <div style="display:flex;gap:.7rem">
+      <button class="btn-red" onclick="doAdminDownload()">Download</button>
+      <button class="btn-out" onclick="closePwdModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-inner">
+    <div class="hdr-top">
+      <div class="hdr-badge">🔬</div>
+      <div>
+        <div class="hdr-title">Project Submission Portal</div>
+        <div class="hdr-sub">Multi-User Live Portal · Data synced via Google Sheets</div>
+      </div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:.5rem">
+        <span class="status-dot" id="conn-dot" style="background:#d97706"></span>
+        <span id="conn-text" style="color:rgba(255,255,255,.6);font-size:.75rem">Connecting...</span>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="nav-btn on" onclick="show('home',this)">🏠 Home</button>
+      <button class="nav-btn" onclick="show('submit',this)">✏️ Submit Project</button>
+      <button class="nav-btn" onclick="show('records',this)">📋 Records</button>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- HOME VIEW -->
+<div id="view-home">
+  <div style="margin-bottom:2rem">
+    <h1 style="font-size:2.2rem;font-weight:700;line-height:1.2;margin-bottom:.5rem">
+      Research Project<br><span style="color:#c8102e">Portal</span>
+    </h1>
+    <p style="font-size:1rem;color:#5a5a7a;max-width:560px;line-height:1.65;margin-bottom:1.3rem">
+      All PIs and departments submit project details here — funding, ethics clearance, SDG alignment and outcomes. Every submission is stored live in Google Sheets and available as a password-protected Excel file.
+    </p>
+    <div style="display:flex;gap:.8rem;flex-wrap:wrap">
+      <button class="btn-red" onclick="show('submit',document.querySelectorAll('.nav-btn')[1])">Submit New Project Details</button>
+      <button class="btn-dk" onclick="show('records',document.querySelectorAll('.nav-btn')[2])">View All Records</button>
+      <button class="btn-out" onclick="openPwdModal('SMC')" style="border-color:#c8102e;color:#c8102e">⬇ SMC Excel</button>
+      <button class="btn-out" onclick="openPwdModal('SDC')" style="border-color:#1a2744;color:#1a2744">⬇ SDC Excel</button>
+      <button class="btn-out" onclick="openPwdModal('AHS')" style="border-color:#16a34a;color:#16a34a">⬇ AHS Excel</button>
+      <button class="btn-out" onclick="openPwdModal('CRF')" style="border-color:#7c3aed;color:#7c3aed">⬇ CRF/DBMR Excel</button>
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat"><div class="stat-n" id="s-total">—</div><div class="stat-l">Total Projects</div></div>
+    <div class="stat"><div class="stat-n" id="s-ongoing">—</div><div class="stat-l">Ongoing</div></div>
+    <div class="stat"><div class="stat-n" id="s-completed">—</div><div class="stat-l">Completed</div></div>
+    <div class="stat"><div class="stat-n" id="s-extramural">—</div><div class="stat-l">Extramural Funded</div></div>
+  </div>
+
+  <div id="home-recent"><div class="loading">Loading recent submissions...</div></div>
+</div>
+
+<!-- SUBMIT VIEW -->
+<div id="view-submit" style="display:none;max-width:860px">
+  <h2 style="font-size:1.6rem;font-weight:700;margin-bottom:.3rem">Submit Project Details</h2>
+  <p style="color:#5a5a7a;margin-bottom:1.4rem">Fields marked * are required. Your submission goes live instantly for all users.</p>
+  <div id="success-msg" class="success-bar">✅ Project submitted successfully! Visible to all users now.</div>
+  <div id="error-msg" class="error-bar">❌ Submission failed. Check connection and try again.</div>
+
+  <!-- ① PROJECT IDENTIFICATION -->
+  <div class="card card-accent">
+    <div class="section-hd">Project Identification</div>
+    <div class="fld"><label class="lbl req">Project Title</label>
+      <textarea id="p-title" rows="2" placeholder="Enter full project title..."></textarea>
+    </div>
+    <div class="g2">
+      <div class="fld"><label class="lbl">Unique Project ID <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:.8rem;color:#5a5a7a">(given by CRF sec)</span></label>
+        <input id="p-id" placeholder="e.g. SU/RES/2024/001" style="font-family:'Courier New',monospace">
+      </div>
+      <div class="fld"><label class="lbl req">Project Category (based on PI)</label>
+        <select id="p-category">
+          <option value="">— Select Category —</option>
+          <option value="UG">UG — Undergraduate</option>
+          <option value="PG">PG — Postgraduate</option>
+          <option value="PhD">PhD</option>
+          <option value="Master Student">Master Student</option>
+          <option value="Faculty">Faculty</option>
+        </select>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="fld"><label class="lbl req">Year of Starting</label>
+        <input id="p-year-start" placeholder="e.g. 2024" maxlength="4">
+      </div>
+      <div>
+        <label class="lbl req" style="margin-bottom:.5rem;display:block">Project Completed</label>
+        <div id="completion-chips">
+          <span class="chip" onclick="setYN('completion','Yes',this)">Yes</span>
+          <span class="chip" onclick="setYN('completion','No',this)">No</span>
+        </div>
+      </div>
+    </div>
+    <div class="fld" id="completion-date-fld" style="display:none">
+      <label class="lbl">Date of Completion</label>
+      <input id="p-completion-date" type="date">
+    </div>
+  </div>
+
+  <!-- ② PRINCIPAL INVESTIGATOR -->
+  <div class="card">
+    <div class="section-hd">Principal Investigator (PI)</div>
+    <div class="g2">
+      <div class="fld"><label class="lbl req">PI Name</label>
+        <input id="p-pi-name" placeholder="e.g. Dr. R.K. Sharma">
+      </div>
+      <div class="fld"><label class="lbl">PI ORCID iD</label>
+        <input id="p-pi-orcid" placeholder="e.g. 0000-0002-1825-0097" style="font-family:'Courier New',monospace;font-size:.82rem">
+      </div>
+    </div>
+    <div class="g2">
+      <div class="fld"><label class="lbl req">PI Department</label>
+        <input id="p-pi-dept" placeholder="e.g. Department of Biochemistry">
+      </div>
+      <div class="fld"><label class="lbl req">PI College</label>
+        <select id="p-pi-college">
+          <option value="">— Select College —</option>
+          <option value="SMC">SMC — Santosh Medical College</option>
+          <option value="SDC">SDC — Santosh Dental College</option>
+          <option value="AHS">AHS — Allied Health Sciences</option>
+          <option value="CRF">CRF/DBMR — Central Research Facility / DBMR</option>
+          <option value="External">External</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- ③ CO-PRINCIPAL INVESTIGATORS -->
+  <div class="card">
+    <div class="section-hd">Co-Principal Investigator(s) (Co-PI)</div>
+    <div class="dyn-add-row" style="grid-template-columns:1.3fr 1fr 1fr 1fr auto">
+      <div class="fld"><label class="lbl">Name</label><input id="copi-name" placeholder="Co-PI name"></div>
+      <div class="fld"><label class="lbl">ORCID iD</label><input id="copi-orcid" placeholder="0000-0000-0000-0000" style="font-size:.78rem"></div>
+      <div class="fld"><label class="lbl">Department</label><input id="copi-dept" placeholder="Department"></div>
+      <div class="fld"><label class="lbl">College</label>
+        <select id="copi-college">
+          <option value="SMC">SMC</option><option value="SDC">SDC</option>
+          <option value="AHS">AHS</option><option value="CRF">CRF/DBMR</option>
+          <option value="External">External</option>
+        </select>
+      </div>
+      <button class="btn-indigo" onclick="addCoPI()">+ Add Co-PI</button>
+    </div>
+    <div class="dyn-list" id="copi-list"></div>
+  </div>
+
+  <!-- ④ RESEARCH COMPONENT -->
+  <div class="card">
+    <div class="section-hd">Research Component</div>
+    <div class="g2">
+      <div>
+        <label class="lbl" style="margin-bottom:.5rem;display:block">Translational Research</label>
+        <div id="translational-chips">
+          <span class="chip" onclick="setYN('translational','Yes',this)">Yes</span>
+          <span class="chip" onclick="setYN('translational','No',this)">No</span>
+        </div>
+      </div>
+      <div>
+        <label class="lbl" style="margin-bottom:.5rem;display:block">Clinical Trial</label>
+        <div id="clinical-chips">
+          <span class="chip" onclick="setYN('clinical','Yes',this)">Yes</span>
+          <span class="chip" onclick="setYN('clinical','No',this)">No</span>
+        </div>
+      </div>
+    </div>
+    <div id="translational-details-fld" style="display:none;margin-top:.8rem;border-top:2px dashed #d4c9b0;padding-top:1rem">
+      <div class="section-hd" style="font-size:.65rem;margin-bottom:.8rem">Translational Research Components</div>
+      <div class="dyn-add-row" style="grid-template-columns:1.2fr 2fr auto">
+        <div class="fld"><label class="lbl">Component Name</label><input id="tr-comp-name" placeholder="e.g. Bench to Bedside, Biomarker Study"></div>
+        <div class="fld"><label class="lbl">Brief Description</label><input id="tr-comp-desc" placeholder="e.g. Drug efficacy tested on animal model prior to human trial"></div>
+        <button class="btn-indigo" onclick="addTrComponent()">+ Add</button>
+      </div>
+      <div class="dyn-list" id="tr-component-list"></div>
+    </div>
+    <div class="fld" id="ctri-fld" style="display:none">
+      <label class="lbl req">CTRI Number</label>
+      <input id="p-ctri" placeholder="e.g. CTRI/2024/01/012345" style="font-family:'Courier New',monospace">
+    </div>
+    <div class="subcard">
+      <label class="lbl" style="margin-bottom:0">SDG Goal Alignment <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:.8rem;color:#5a5a7a">(select all that apply)</span></label>
+      <div class="sdg-grid" id="sdg-grid"></div>
+      <div id="sdg-selected-label" style="font-size:.78rem;color:#1a2744;margin-top:.6rem;font-weight:700"></div>
+    </div>
+  </div>
+
+  <!-- ⑤ ETHICS CLEARANCE -->
+  <div class="card" style="background:linear-gradient(135deg,#fff7ed 0%,#fffdf8 100%);border-color:#fed7aa">
+    <div class="section-hd" style="color:#c2410c;border-color:#fed7aa">Ethics Clearance</div>
+    <div class="g3">
+      <div class="fld"><label class="lbl">IEC Approval Number</label>
+        <input id="p-iec-number" placeholder="e.g. IEC/2024/045" style="font-family:'Courier New',monospace">
+      </div>
+      <div class="fld"><label class="lbl">Date of IEC Clearance</label>
+        <input id="p-iec-date" type="date">
+      </div>
+      <div class="fld"><label class="lbl">Date of Validity</label>
+        <input id="p-iec-validity" type="date">
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑥ FUNDING DETAILS -->
+  <div class="card" style="background:linear-gradient(135deg,#f0fdf4 0%,#fffdf8 100%);border-color:#86efac">
+    <div class="section-hd" style="color:#15803d;border-color:#86efac">Funding Details</div>
+    <div class="fld"><label class="lbl req">Funding Type</label>
+      <select id="p-funding-type" onchange="onFundingTypeChange()">
+        <option value="">— Select Funding Type —</option>
+        <option value="Extramural">Extramural</option>
+        <option value="Intramural">Intramural / Seed Money</option>
+      </select>
+    </div>
+
+    <!-- EXTRAMURAL -->
+    <div id="section-extramural" style="display:none">
+      <div class="g2">
+        <div class="fld"><label class="lbl req">Funding Agency</label>
+          <input id="p-fund-agency" placeholder="e.g. ICMR, DST-SERB, DBT">
+        </div>
+        <div class="fld"><label class="lbl req">Total Budget</label>
+          <div class="currency-wrap"><span class="currency-sym">₹</span><input id="p-fund-total" type="number" step="0.01" placeholder="e.g. 1500000"></div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="fld"><label class="lbl req">First Installment — Amount Received</label>
+          <div class="currency-wrap"><span class="currency-sym">₹</span><input id="p-inst1-amt" type="number" step="0.01" placeholder="e.g. 500000"></div>
+        </div>
+        <div class="fld"><label class="lbl">First Installment — Date Received</label>
+          <input id="p-inst1-date" type="date">
+        </div>
+      </div>
+      <div class="subcard">
+        <label class="lbl">Additional Installments (2nd, 3rd…)</label>
+        <div class="dyn-add-row" style="grid-template-columns:1fr 1fr auto">
+          <div class="fld"><label class="lbl">Amount</label><div class="currency-wrap"><span class="currency-sym">₹</span><input id="inst-amt" type="number" step="0.01" placeholder="Amount received"></div></div>
+          <div class="fld"><label class="lbl">Date Received</label><input id="inst-date" type="date"></div>
+          <button class="btn-indigo" onclick="addInstallment()">+ Add Installment</button>
+        </div>
+        <div class="dyn-list" id="installment-list"></div>
+      </div>
+    </div>
+
+    <!-- INTRAMURAL / SEED -->
+    <div id="section-intramural" style="display:none">
+      <div>
+        <label class="lbl req" style="margin-bottom:.5rem;display:block">Funded (Intra/Seed)</label>
+        <div id="funded-intra-chips">
+          <span class="chip" onclick="setYN('fundedIntra','Yes',this)">Yes</span>
+          <span class="chip" onclick="setYN('fundedIntra','No',this)">No</span>
+        </div>
+      </div>
+      <div class="g2" style="margin-top:.9rem">
+        <div class="fld"><label class="lbl">Amount</label>
+          <div class="currency-wrap"><span class="currency-sym">₹</span><input id="p-intra-amt" type="number" step="0.01" placeholder="e.g. 100000"></div>
+        </div>
+        <div class="fld"><label class="lbl">Date of Sanction</label>
+          <input id="p-intra-date" type="date">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑦ PROJECT IMPRINT -->
+  <div class="card">
+    <div class="section-hd">Project Imprint <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:.8rem;color:#5a5a7a">(optional)</span></div>
+    <div class="hint">Text entries, not file uploads. Fill in whichever stages apply — tell me if "imprint" should mean something other than a progress note and I'll relabel.</div>
+    <div class="fld"><label class="lbl">First</label><textarea id="p-imprint-1" rows="2" placeholder="Imprint / progress note — first stage"></textarea></div>
+    <div class="fld"><label class="lbl">Second</label><textarea id="p-imprint-2" rows="2" placeholder="Imprint / progress note — second stage"></textarea></div>
+    <div class="fld"><label class="lbl">Third</label><textarea id="p-imprint-3" rows="2" placeholder="Imprint / progress note — third stage"></textarea></div>
+  </div>
+
+  <!-- ⑧ PUBLICATIONS -->
+  <div class="card">
+    <div class="section-hd">Publications Arising From This Project <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:.8rem;color:#5a5a7a">(Vancouver style, optional)</span></div>
+    <div class="dyn-add-row" style="grid-template-columns:1fr auto">
+      <div class="fld"><label class="lbl">Citation</label>
+        <textarea id="pub-citation" rows="2" placeholder="e.g. Sharma RK, Gupta M. Hypertension management in tertiary care. Indian J Med Res. 2024;45(3):101-8."></textarea>
+      </div>
+      <button class="btn-indigo" onclick="addPublication()">+ Add Publication</button>
+    </div>
+    <div class="dyn-list" id="publication-list"></div>
+  </div>
+
+  <!-- ⑨ PATENTS -->
+  <div class="card">
+    <div class="section-hd">Patents</div>
+    <div style="margin-bottom:.8rem">
+      <label class="lbl" style="margin-bottom:.5rem;display:block">Do you have any Patents?</label>
+      <div id="patent-yn-chips">
+        <span class="chip" onclick="setYNSection('patent','Yes',this)">Yes</span>
+        <span class="chip" onclick="setYNSection('patent','No',this)">No</span>
+      </div>
+    </div>
+    <div id="patent-details-section" style="display:none">
+    <div class="dyn-add-row" style="grid-template-columns:1.4fr 1fr 1fr 1fr auto">
+      <div class="fld"><label class="lbl">Title of Invention</label><input id="patent-title" placeholder="Title"></div>
+      <div class="fld"><label class="lbl">Application / Patent No.</label><input id="patent-number" placeholder="No." style="font-family:'Courier New',monospace;font-size:.8rem"></div>
+      <div class="fld"><label class="lbl">Status</label>
+        <select id="patent-status"><option>Filed</option><option>Published</option><option>Granted</option></select>
+      </div>
+      <div class="fld"><label class="lbl">Date</label><input id="patent-date" type="date"></div>
+      <button class="btn-indigo" onclick="addPatent()">+ Add Patent</button>
+    </div>
+    <div class="dyn-list" id="patent-list"></div>
+    </div>
+  </div>
+
+  <!-- ⑩ COPYRIGHT -->
+  <div class="card">
+    <div class="section-hd">Copyright</div>
+    <div style="margin-bottom:.8rem">
+      <label class="lbl" style="margin-bottom:.5rem;display:block">Do you have any Copyrights?</label>
+      <div id="copyright-yn-chips">
+        <span class="chip" onclick="setYNSection('copyright','Yes',this)">Yes</span>
+        <span class="chip" onclick="setYNSection('copyright','No',this)">No</span>
+      </div>
+    </div>
+    <div id="copyright-details-section" style="display:none">
+    <div class="dyn-add-row" style="grid-template-columns:1.4fr 1fr 1fr auto">
+      <div class="fld"><label class="lbl">Title of Work</label><input id="copyright-title" placeholder="Title"></div>
+      <div class="fld"><label class="lbl">Registration No.</label><input id="copyright-number" placeholder="No." style="font-family:'Courier New',monospace;font-size:.8rem"></div>
+      <div class="fld"><label class="lbl">Date</label><input id="copyright-date" type="date"></div>
+      <button class="btn-indigo" onclick="addCopyright()">+ Add Copyright</button>
+    </div>
+    <div class="dyn-list" id="copyright-list"></div>
+    </div>
+  </div>
+
+  <!-- ⑪ AWARDS -->
+  <div class="card">
+    <div class="section-hd">Awards / Recognition</div>
+    <div style="margin-bottom:.8rem">
+      <label class="lbl" style="margin-bottom:.5rem;display:block">Do you have any Awards / Recognition?</label>
+      <div id="award-yn-chips">
+        <span class="chip" onclick="setYNSection('award','Yes',this)">Yes</span>
+        <span class="chip" onclick="setYNSection('award','No',this)">No</span>
+      </div>
+    </div>
+    <div id="award-details-section" style="display:none">
+    <div class="dyn-add-row" style="grid-template-columns:1.4fr 1fr 1fr auto">
+      <div class="fld"><label class="lbl">Award Title</label><input id="award-title" placeholder="Award name"></div>
+      <div class="fld"><label class="lbl">Awarding Body</label><input id="award-body" placeholder="Organization"></div>
+      <div class="fld"><label class="lbl">Year</label><input id="award-year" maxlength="4" placeholder="e.g. 2024"></div>
+      <button class="btn-indigo" onclick="addAward()">+ Add Award</button>
+    </div>
+    <div class="dyn-list" id="award-list"></div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap">
+    <button class="btn-red" id="submit-btn" onclick="submitForm()">Submit Project →</button>
+    <button class="btn-out" onclick="show('home',document.querySelectorAll('.nav-btn')[0])">Cancel</button>
+    <span id="submit-status" style="font-size:.82rem;color:#5a5a7a"></span>
+  </div>
+</div>
+
+<!-- RECORDS VIEW -->
+<div id="view-records" style="display:none">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.2rem;flex-wrap:wrap;gap:.8rem">
+    <div>
+      <h2 style="font-size:1.6rem;font-weight:700;margin-bottom:.2rem">Research Records</h2>
+      <p style="color:#5a5a7a;font-size:.85rem" id="rec-count">Loading...</p>
+    </div>
+    <div style="display:flex;gap:.7rem;flex-wrap:wrap">
+      <button class="btn-dk" onclick="loadRecords()">🔄 Refresh</button>
+      <button class="btn-red" onclick="show('submit',document.querySelectorAll('.nav-btn')[1])">+ Submit New</button>
+      <button class="btn-out" onclick="openPwdModal('SMC')" style="border-color:#c8102e;color:#c8102e">⬇ SMC</button>
+      <button class="btn-out" onclick="openPwdModal('SDC')" style="border-color:#1a2744;color:#1a2744">⬇ SDC</button>
+      <button class="btn-out" onclick="openPwdModal('AHS')" style="border-color:#16a34a;color:#16a34a">⬇ AHS</button>
+      <button class="btn-out" onclick="openPwdModal('CRF')" style="border-color:#7c3aed;color:#7c3aed">⬇ CRF/DBMR</button>
+    </div>
+  </div>
+
+  <div class="card" style="border:1.5px solid #c7d2fe;background:linear-gradient(135deg,#eef2ff 0%,#fffdf8 100%)">
+    <div class="section-hd" style="color:#4338ca;border-color:#c7d2fe">🔎 Find a Person by ORCID iD</div>
+    <div style="font-size:.78rem;color:#5a5a7a;margin-bottom:.7rem">If someone leaves the institute, paste their ORCID iD here to pull up every project they were PI/Co-PI on, plus the publications, patents, copyrights and awards tied to those projects.</div>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+      <input id="orcid-search-input" placeholder="e.g. 0000-0002-1825-0097" style="font-family:'Courier New',monospace;max-width:320px" onkeydown="if(event.key==='Enter')searchByOrcid()">
+      <button class="btn-indigo" onclick="searchByOrcid()">Search</button>
+      <button class="btn-out btn-sm" onclick="clearOrcidSearch()">✕ Clear</button>
+      <button class="btn-dk btn-sm" id="orcid-print-btn" onclick="printOrcidResults()" style="display:none;margin-left:auto">🖨 Print</button>
+    </div>
+    <div id="orcid-results" style="margin-top:1rem"></div>
+  </div>
+
+  <div class="filter-row">
+    <input id="f-search" placeholder="Search title, ID, PI name..." oninput="renderRecords()">
+    <select id="f-fcategory" onchange="renderRecords()">
+      <option value="">All Categories</option>
+      <option>UG</option><option>PG</option><option>PhD</option><option>Master Student</option><option>Faculty</option>
+    </select>
+    <select id="f-fcollege" onchange="renderRecords()">
+      <option value="">All Colleges</option>
+      <option value="SMC">SMC</option><option value="SDC">SDC</option><option value="AHS">AHS</option><option value="CRF">CRF/DBMR</option>
+    </select>
+    <select id="f-ffunding" onchange="renderRecords()">
+      <option value="">All Funding</option>
+      <option value="Extramural">Extramural</option><option value="Intramural">Intramural / Seed</option>
+    </select>
+    <select id="f-fcompletion" onchange="renderRecords()">
+      <option value="">Ongoing &amp; Completed</option>
+      <option value="Yes">Completed</option><option value="No">Ongoing</option>
+    </select>
+  </div>
+  <div id="records-list"><div class="loading" style="padding:2rem">Loading records from Google Sheets...</div></div>
+</div>
+
+</div><!-- end main -->
+
+<script>
+// ═══════════════════════════════════════════════
+// CONFIGURATION — wire this up to your own Apps Script
+// ═══════════════════════════════════════════════
+var CONFIG = {
+  APPS_SCRIPT_URL:"https://script.google.com/macros/s/AKfycbwbgFLoAFXTcY5RfRbzi4vXDeaVO6g38PDwKSmzySwJx5m-hlhTuENhoCua3bRzx3GTAg/exec",
+  ADMIN_PASSWORD: "",
+  AUTO_REFRESH: 30,
+  DRIVE_FOLDER_ID: ""
+};
+// ═══════════════════════════════════════════════
+
+var allRecords = [];
+var ynState = {};
+var selSdgGoals = [];
+var trModelSel = [];
+var trOutcomeSel = [];
+var copiList = [];
+var installmentList = [];
+var publicationList = [];
+var patentList = [];
+var copyrightList = [];
+var awardList = [];
+var refreshTimer = null;
+
+var SDG_GOALS = [
+  {num:1,  label:'No Poverty',                    color:'#e5243b'},
+  {num:2,  label:'Zero Hunger',                   color:'#dda63a'},
+  {num:3,  label:'Good Health & Well-being',      color:'#4c9f38'},
+  {num:4,  label:'Quality Education',             color:'#c5192d'},
+  {num:5,  label:'Gender Equality',               color:'#ff3a21'},
+  {num:6,  label:'Clean Water & Sanitation',      color:'#26bde2'},
+  {num:7,  label:'Affordable & Clean Energy',     color:'#fcc30b'},
+  {num:8,  label:'Decent Work & Economic Growth', color:'#a21942'},
+  {num:9,  label:'Industry, Innovation & Infrastructure', color:'#fd6925'},
+  {num:10, label:'Reduced Inequalities',          color:'#dd1367'},
+  {num:11, label:'Sustainable Cities & Communities', color:'#fd9d24'},
+  {num:12, label:'Responsible Consumption & Production', color:'#bf8b2e'},
+  {num:13, label:'Climate Action',                color:'#3f7e44'},
+  {num:14, label:'Life Below Water',              color:'#0a97d9'},
+  {num:15, label:'Life on Land',                  color:'#56c02b'},
+  {num:16, label:'Peace, Justice & Strong Institutions', color:'#00689d'},
+  {num:17, label:'Partnerships for the Goals',   color:'#19486a'}
+];
+
+var COLLEGE_NAMES = { SMC:'Santosh Medical College (SMC)', SDC:'Santosh Dental College (SDC)', AHS:'Allied Health Sciences (AHS)', CRF:'CRF/DBMR' };
+
+// ── INIT ──
+window.onload = function() {
+  buildSdgGrid();
+  renderTrComponents(); renderCoPI(); renderInstallments(); renderPublications(); renderPatents(); renderCopyrights(); renderAwards();
+  checkConnection();
+  loadRecords();
+  if (CONFIG.AUTO_REFRESH > 0) {
+    refreshTimer = setInterval(function() {
+      if (document.getElementById('view-records').style.display !== 'none' ||
+          document.getElementById('view-home').style.display !== 'none') {
+        loadRecords();
+      }
+    }, CONFIG.AUTO_REFRESH * 1000);
+  }
+};
+
+function checkConnection() {
+  var dot=document.getElementById('conn-dot'), txt=document.getElementById('conn-text');
+  if (!CONFIG.APPS_SCRIPT_URL || CONFIG.APPS_SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
+    dot.style.background='#d97706'; txt.textContent='Offline demo mode — no backend configured'; return;
+  }
+  dot.style.background='#16a34a'; txt.textContent='Connected';
+}
+
+// ── VIEW SWITCH ──
+function show(view, btn) {
+  ['home','submit','records'].forEach(function(v){ document.getElementById('view-'+v).style.display = v===view?'':'none'; });
+  document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('on');});
+  if (btn) btn.classList.add('on');
+  if (view==='records') renderRecords();
+}
+
+// ── SDG GRID ──
+function buildSdgGrid() {
+  var grid = document.getElementById('sdg-grid');
+  grid.innerHTML = SDG_GOALS.map(function(g) {
+    var short = g.label.length > 22 ? g.label.substring(0,20)+'…' : g.label;
+    return '<div class="sdg-item" id="sdg-item-'+g.num+'" onclick="toggleSdg('+g.num+')" title="SDG '+g.num+': '+g.label+'">' +
+      '<div class="sdg-box" style="background:'+g.color+'">' +
+      '<span class="sdg-num">'+g.num+'</span>' +
+      '<span style="font-size:.5rem;line-height:1.1">'+short+'</span>' +
+      '</div></div>';
+  }).join('');
+}
+function toggleSdg(num) {
+  var i = selSdgGoals.indexOf(num);
+  var el = document.getElementById('sdg-item-'+num);
+  if (i > -1) { selSdgGoals.splice(i,1); el.classList.remove('on'); }
+  else { selSdgGoals.push(num); el.classList.add('on'); }
+  selSdgGoals.sort(function(a,b){return a-b;});
+  document.getElementById('sdg-selected-label').textContent = selSdgGoals.length ? 'Selected: SDG ' + selSdgGoals.join(', ') : '';
+}
+
+// ── GENERIC YES/NO CHIP HANDLER ──
+function setYN(group, val, el) {
+  ynState[group] = val;
+  document.querySelectorAll('#'+group2id(group)+' .chip').forEach(function(c){c.classList.remove('on','red');});
+  el.classList.add('on'); if (val==='Yes') el.classList.add('red');
+  if (group==='completion') document.getElementById('completion-date-fld').style.display = val==='Yes' ? '' : 'none';
+  if (group==='translational') document.getElementById('translational-details-fld').style.display = val==='Yes' ? '' : 'none';
+  if (group==='clinical')   document.getElementById('ctri-fld').style.display = val==='Yes' ? '' : 'none';
+}
+function group2id(g) {
+  return {completion:'completion-chips', translational:'translational-chips', clinical:'clinical-chips', fundedIntra:'funded-intra-chips'}[g] || g;
+}
+
+// ── MULTI-SELECT CHIPS (translational model & outcome) ──
+var trComponentList = [];
+var _multiChipState = { 'tr-outcome': [] };
+function toggleMultiChip(group, val, el) {
+  var arr = _multiChipState[group];
+  var i = arr.indexOf(val);
+  if (i > -1) { arr.splice(i,1); el.classList.remove('on'); }
+  else { arr.push(val); el.classList.add('on'); }
+  var labelId = group + '-label';
+  var lbl = document.getElementById(labelId);
+  if (lbl) lbl.textContent = arr.length ? 'Selected: ' + arr.join(', ') : '';
+}
+
+
+function setYNSection(section, val, el) {
+  var chipsId = section + '-yn-chips';
+  var sectionId = section + '-details-section';
+  document.querySelectorAll('#'+chipsId+' .chip').forEach(function(c){c.classList.remove('on','red','green');});
+  el.classList.add('on');
+  if (val === 'Yes') el.classList.add('green');
+  document.getElementById(sectionId).style.display = val === 'Yes' ? '' : 'none';
+}
+
+// ── FUNDING TYPE TOGGLE ──
+function onFundingTypeChange() {
+  var v = document.getElementById('p-funding-type').value;
+  document.getElementById('section-extramural').style.display = v==='Extramural' ? '' : 'none';
+  document.getElementById('section-intramural').style.display = v==='Intramural' ? '' : 'none';
+}
+
+// ══════════════════════════════════════════════════════════
+// DYNAMIC LISTS
+// ══════════════════════════════════════════════════════════
+function addTrComponent() {
+  var name = document.getElementById('tr-comp-name').value.trim();
+  if (!name) { showToast('Enter a component name first', '#c8102e'); return; }
+  trComponentList.push({ name: name, desc: document.getElementById('tr-comp-desc').value.trim() });
+  document.getElementById('tr-comp-name').value = '';
+  document.getElementById('tr-comp-desc').value = '';
+  renderTrComponents();
+}
+function removeTrComponent(i) { trComponentList.splice(i, 1); renderTrComponents(); }
+function renderTrComponents() {
+  var el = document.getElementById('tr-component-list');
+  if (!trComponentList.length) { el.innerHTML = '<div class="empty-hint">No components added yet.</div>'; return; }
+  el.innerHTML = trComponentList.map(function(c, i) {
+    return '<div class="dyn-row" style="grid-template-columns:1.2fr 2fr auto">' +
+      '<strong>' + esc(c.name) + '</strong>' +
+      '<span class="dyn-row-text">' + esc(c.desc || '—') + '</span>' +
+      '<button class="x-btn" onclick="removeTrComponent(' + i + ')">✕</button></div>';
+  }).join('');
+}
+
+
+function addCoPI() {
+  var name=document.getElementById('copi-name').value.trim();
+  if (!name) { showToast('Enter a Co-PI name first', '#c8102e'); return; }
+  copiList.push({
+    name:name,
+    orcid:document.getElementById('copi-orcid').value.trim(),
+    dept:document.getElementById('copi-dept').value.trim(),
+    college:document.getElementById('copi-college').value
+  });
+  ['copi-name','copi-orcid','copi-dept'].forEach(function(id){document.getElementById(id).value='';});
+  renderCoPI();
+}
+function removeCoPI(i) { copiList.splice(i,1); renderCoPI(); }
+function renderCoPI() {
+  var el = document.getElementById('copi-list');
+  if (!copiList.length) { el.innerHTML='<div class="empty-hint">No Co-PIs added yet.</div>'; return; }
+  el.innerHTML = copiList.map(function(c,i){
+    return '<div class="dyn-row" style="grid-template-columns:1.3fr 1fr 1fr .6fr auto">' +
+      '<strong>'+esc(c.name)+'</strong>' +
+      '<span style="font-family:Courier New,monospace;font-size:.78rem">'+esc(c.orcid||'—')+'</span>' +
+      '<span>'+esc(c.dept||'—')+'</span>' +
+      '<span class="badge bidx">'+esc(c.college)+'</span>' +
+      '<button class="x-btn" onclick="removeCoPI('+i+')">✕</button></div>';
+  }).join('');
+}
+
+function addInstallment() {
+  var amt=document.getElementById('inst-amt').value;
+  var dt=document.getElementById('inst-date').value;
+  if (!amt) { showToast('Enter an installment amount first', '#c8102e'); return; }
+  installmentList.push({amount:amt, date:dt});
+  document.getElementById('inst-amt').value=''; document.getElementById('inst-date').value='';
+  renderInstallments();
+}
+function removeInstallment(i) { installmentList.splice(i,1); renderInstallments(); }
+function renderInstallments() {
+  var el = document.getElementById('installment-list');
+  if (!installmentList.length) { el.innerHTML='<div class="empty-hint">No additional installments added.</div>'; return; }
+  el.innerHTML = installmentList.map(function(r,i){
+    return '<div class="dyn-row" style="grid-template-columns:auto 1fr 1fr auto">' +
+      '<span class="badge" style="background:#ede9fe;color:#5b21b6">Installment '+(i+2)+'</span>' +
+      '<span>₹ '+esc(r.amount)+'</span>' +
+      '<span>'+esc(r.date||'—')+'</span>' +
+      '<button class="x-btn" onclick="removeInstallment('+i+')">✕</button></div>';
+  }).join('');
+}
+
+function addPublication() {
+  var c=document.getElementById('pub-citation').value.trim();
+  if (!c) { showToast('Paste the citation text first', '#c8102e'); return; }
+  publicationList.push({citation:c});
+  document.getElementById('pub-citation').value='';
+  renderPublications();
+}
+function removePublication(i) { publicationList.splice(i,1); renderPublications(); }
+function renderPublications() {
+  var el = document.getElementById('publication-list');
+  if (!publicationList.length) { el.innerHTML='<div class="empty-hint">No publications added yet.</div>'; return; }
+  el.innerHTML = publicationList.map(function(p,i){
+    return '<div class="dyn-row" style="grid-template-columns:auto 1fr auto">' +
+      '<span class="badge bidx">'+(i+1)+'</span>' +
+      '<span class="dyn-row-text">'+esc(p.citation)+'</span>' +
+      '<button class="x-btn" onclick="removePublication('+i+')">✕</button></div>';
+  }).join('');
+}
+
+function addPatent() {
+  var t=document.getElementById('patent-title').value.trim();
+  if (!t) { showToast('Enter a patent title first', '#c8102e'); return; }
+  patentList.push({
+    title:t, number:document.getElementById('patent-number').value.trim(),
+    status:document.getElementById('patent-status').value, date:document.getElementById('patent-date').value
+  });
+  document.getElementById('patent-title').value=''; document.getElementById('patent-number').value=''; document.getElementById('patent-date').value='';
+  renderPatents();
+}
+function removePatent(i) { patentList.splice(i,1); renderPatents(); }
+function renderPatents() {
+  var el = document.getElementById('patent-list');
+  if (!patentList.length) { el.innerHTML='<div class="empty-hint">No patents added yet.</div>'; return; }
+  el.innerHTML = patentList.map(function(p,i){
+    return '<div class="dyn-row" style="grid-template-columns:1.4fr 1fr .8fr 1fr auto">' +
+      '<strong>'+esc(p.title)+'</strong>' +
+      '<span style="font-family:Courier New,monospace;font-size:.78rem">'+esc(p.number||'—')+'</span>' +
+      '<span class="badge bidx">'+esc(p.status)+'</span>' +
+      '<span>'+esc(p.date||'—')+'</span>' +
+      '<button class="x-btn" onclick="removePatent('+i+')">✕</button></div>';
+  }).join('');
+}
+
+function addCopyright() {
+  var t=document.getElementById('copyright-title').value.trim();
+  if (!t) { showToast('Enter a copyright title first', '#c8102e'); return; }
+  copyrightList.push({title:t, number:document.getElementById('copyright-number').value.trim(), date:document.getElementById('copyright-date').value});
+  document.getElementById('copyright-title').value=''; document.getElementById('copyright-number').value=''; document.getElementById('copyright-date').value='';
+  renderCopyrights();
+}
+function removeCopyright(i) { copyrightList.splice(i,1); renderCopyrights(); }
+function renderCopyrights() {
+  var el = document.getElementById('copyright-list');
+  if (!copyrightList.length) { el.innerHTML='<div class="empty-hint">No copyrights added yet.</div>'; return; }
+  el.innerHTML = copyrightList.map(function(c,i){
+    return '<div class="dyn-row" style="grid-template-columns:1.4fr 1fr 1fr auto">' +
+      '<strong>'+esc(c.title)+'</strong>' +
+      '<span style="font-family:Courier New,monospace;font-size:.78rem">'+esc(c.number||'—')+'</span>' +
+      '<span>'+esc(c.date||'—')+'</span>' +
+      '<button class="x-btn" onclick="removeCopyright('+i+')">✕</button></div>';
+  }).join('');
+}
+
+function addAward() {
+  var t=document.getElementById('award-title').value.trim();
+  if (!t) { showToast('Enter an award title first', '#c8102e'); return; }
+  awardList.push({title:t, body:document.getElementById('award-body').value.trim(), year:document.getElementById('award-year').value.trim()});
+  document.getElementById('award-title').value=''; document.getElementById('award-body').value=''; document.getElementById('award-year').value='';
+  renderAwards();
+}
+function removeAward(i) { awardList.splice(i,1); renderAwards(); }
+function renderAwards() {
+  var el = document.getElementById('award-list');
+  if (!awardList.length) { el.innerHTML='<div class="empty-hint">No awards added yet.</div>'; return; }
+  el.innerHTML = awardList.map(function(a,i){
+    return '<div class="dyn-row" style="grid-template-columns:1.4fr 1fr .6fr auto">' +
+      '<strong>'+esc(a.title)+'</strong>' +
+      '<span>'+esc(a.body||'—')+'</span>' +
+      '<span>'+esc(a.year||'—')+'</span>' +
+      '<button class="x-btn" onclick="removeAward('+i+')">✕</button></div>';
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+// SUBMIT
+// ══════════════════════════════════════════════════════════
+function submitForm() {
+  var title    = document.getElementById('p-title').value.trim();
+  var pid      = document.getElementById('p-id').value.trim();
+  var category = document.getElementById('p-category').value;
+  var yearStart= document.getElementById('p-year-start').value.trim();
+  var completion = ynState.completion || '';
+  var piName   = document.getElementById('p-pi-name').value.trim();
+  var piDept   = document.getElementById('p-pi-dept').value.trim();
+  var piCollege= document.getElementById('p-pi-college').value;
+  var fundingType = document.getElementById('p-funding-type').value;
+
+  if (!title)    { showToast('Please enter the Project Title', '#c8102e'); return; }
+  if (!category) { showToast('Please select a Project Category', '#c8102e'); return; }
+  if (!yearStart){ showToast('Please enter the Year of Starting', '#c8102e'); return; }
+  if (!completion){ showToast('Please select Project Completion status', '#c8102e'); return; }
+  if (!piName)   { showToast('Please enter the PI Name', '#c8102e'); return; }
+  if (!piDept)   { showToast('Please enter the PI Department', '#c8102e'); return; }
+  if (!piCollege){ showToast('Please select the PI College', '#c8102e'); return; }
+  if (!fundingType){ showToast('Please select a Funding Type', '#c8102e'); return; }
+  if (ynState.clinical==='Yes' && !document.getElementById('p-ctri').value.trim()) { showToast('Please enter the CTRI Number', '#c8102e'); return; }
+  if (fundingType==='Extramural') {
+    if (!document.getElementById('p-fund-agency').value.trim()) { showToast('Please enter the Funding Agency', '#c8102e'); return; }
+    if (!document.getElementById('p-fund-total').value)         { showToast('Please enter the Total Budget', '#c8102e'); return; }
+  }
+
+  var copiStr = copiList.map(function(c){ return c.name+' ['+(c.orcid||'—')+'|'+(c.dept||'—')+'|'+c.college+']'; }).join('; ');
+  var instStr = installmentList.map(function(r,i){ return 'Installment '+(i+2)+': ₹'+r.amount+(r.date?' ('+r.date+')':''); }).join('; ');
+  var pubStr  = publicationList.map(function(p,i){ return (i+1)+'. '+p.citation; }).join(' || ');
+  var patStr  = patentList.map(function(p){ return p.title+' ['+p.status+(p.number?'|'+p.number:'')+(p.date?'|'+p.date:'')+']'; }).join('; ');
+  var cprStr  = copyrightList.map(function(c){ return c.title+(c.number?' ['+c.number+']':'')+(c.date?' ('+c.date+')':''); }).join('; ');
+  var awdStr  = awardList.map(function(a){ return a.title+(a.body?' — '+a.body:'')+(a.year?' ('+a.year+')':''); }).join('; ');
+
+  var pub = {
+    projectTitle: title, projectId: pid, category: category, yearStart: yearStart,
+    completion: completion, completionDate: document.getElementById('p-completion-date').value,
+    piName: piName, piOrcid: document.getElementById('p-pi-orcid').value.trim(), piDept: piDept, piCollege: piCollege,
+    coPis: copiStr,
+    translational: ynState.translational || '',
+    translationalComponents: trComponentList.map(function(c){ return c.name + (c.desc ? ': ' + c.desc : ''); }).join(' || '),
+    clinicalTrial: ynState.clinical || '',
+    ctriNumber: document.getElementById('p-ctri').value.trim(),
+    sdgGoals: selSdgGoals.length ? 'SDG ' + selSdgGoals.join(', ') : '',
+    iecNumber: document.getElementById('p-iec-number').value.trim(),
+    iecDate: document.getElementById('p-iec-date').value, iecValidity: document.getElementById('p-iec-validity').value,
+    fundingType: fundingType,
+    fundAgency: document.getElementById('p-fund-agency').value.trim(),
+    fundTotal: document.getElementById('p-fund-total').value,
+    inst1Amount: document.getElementById('p-inst1-amt').value, inst1Date: document.getElementById('p-inst1-date').value,
+    additionalInstallments: instStr,
+    fundedIntra: ynState.fundedIntra || '', intraAmount: document.getElementById('p-intra-amt').value, intraSanctionDate: document.getElementById('p-intra-date').value,
+    imprintYear1: document.getElementById('p-imprint-1').value.trim(),
+    imprintYear2: document.getElementById('p-imprint-2').value.trim(),
+    imprintYear3: document.getElementById('p-imprint-3').value.trim(),
+    publications: pubStr, patents: patStr, copyrights: cprStr, awards: awdStr,
+    colleges: [piCollege].concat(copiList.map(function(c){return c.college;})).filter(function(v,i,a){return v && v!=='External' && a.indexOf(v)===i;}).join(','),
+    submittedAt: new Date().toLocaleString('en-IN')
+  };
+
+  if (CONFIG.DRIVE_FOLDER_ID && CONFIG.DRIVE_FOLDER_ID !== 'YOUR_DRIVE_FOLDER_ID_HERE') pub.driveFolderId = CONFIG.DRIVE_FOLDER_ID;
+
+  var btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.textContent = '⏳ Submitting...';
+  document.getElementById('submit-status').textContent = 'Sending to Google Sheets...';
+
+  if (!CONFIG.APPS_SCRIPT_URL || CONFIG.APPS_SCRIPT_URL === '') {
+    showToast('❌ No backend configured. Set APPS_SCRIPT_URL in CONFIG.', '#c8102e', 6000);
+    btn.disabled = false; btn.textContent = 'Submit Project →';
+    document.getElementById('submit-status').textContent = '';
+    return;
+  }
+
+  fetch(CONFIG.APPS_SCRIPT_URL, {
+    method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({action:'submit', data:pub})
+  }).then(function() {
+    pub.id = 'pending_'+Date.now(); allRecords.unshift(pub); finishSubmit(btn,true); setTimeout(loadRecords,2000);
+  }).catch(function() { finishSubmit(btn,false); });
+}
+
+function finishSubmit(btn, success) {
+  btn.disabled = false; btn.textContent = 'Submit Project →';
+  document.getElementById('submit-status').textContent = '';
+  var sm = document.getElementById('success-msg'), em = document.getElementById('error-msg');
+  if (success) { sm.style.display='block'; setTimeout(function(){sm.style.display='none';resetForm();show('records',document.querySelectorAll('.nav-btn')[2]);},2000); }
+  else { em.style.display='block'; setTimeout(function(){em.style.display='none';},4000); }
+}
+
+function resetForm() {
+  ['p-title','p-id','p-category','p-year-start','p-completion-date','p-pi-name','p-pi-orcid','p-pi-dept','p-pi-college',
+   'p-ctri','p-iec-number','p-iec-date','p-iec-validity','p-funding-type','p-fund-agency','p-fund-total',
+   'p-inst1-amt','p-inst1-date','p-intra-amt','p-intra-date','p-imprint-1','p-imprint-2','p-imprint-3'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
+  ynState = {}; selSdgGoals=[]; trComponentList=[]; copiList=[]; installmentList=[]; publicationList=[]; patentList=[]; copyrightList=[]; awardList=[];
+  _multiChipState = { 'tr-outcome': [] };
+  ['tr-outcome-label'].forEach(function(id){ var el=document.getElementById(id); if(el) el.textContent=''; });
+  document.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on','red','green');});
+  ['patent-details-section','copyright-details-section','award-details-section'].forEach(function(id){ document.getElementById(id).style.display='none'; });
+  document.querySelectorAll('.sdg-item').forEach(function(c){c.classList.remove('on');});
+  document.getElementById('sdg-selected-label').textContent='';
+  document.getElementById('completion-date-fld').style.display='none';
+  document.getElementById('translational-details-fld').style.display='none';
+  document.getElementById('ctri-fld').style.display='none';
+  document.getElementById('section-extramural').style.display='none';
+  document.getElementById('section-intramural').style.display='none';
+  renderTrComponents(); renderCoPI(); renderInstallments(); renderPublications(); renderPatents(); renderCopyrights(); renderAwards();
+}
+
+// ══════════════════════════════════════════════════════════
+// LOAD / RENDER RECORDS
+// ══════════════════════════════════════════════════════════
+function loadRecords() {
+  if (!CONFIG.APPS_SCRIPT_URL || CONFIG.APPS_SCRIPT_URL === '') {
+    updateStats(); renderRecords(); return;
+  }
+  fetch(CONFIG.APPS_SCRIPT_URL + '?action=list')
+    .then(function(r){ return r.json(); })
+    .then(function(data){ allRecords = data.records || data || []; updateStats(); renderRecords(); })
+    .catch(function(){ updateStats(); renderRecords(); });
+}
+
+function getSampleData() {
+  return [];
+}
+
+// ══════════════════════════════════════════════════════════
+// FIND PERSON BY ORCID iD
+// ══════════════════════════════════════════════════════════
+function normOrcid(s) { return String(s||'').toUpperCase().replace(/[^0-9X]/g,''); }
+
+function parseCoPis(str) {
+  if (!str) return [];
+  return str.split(';').map(function(seg){
+    seg = seg.trim(); if (!seg) return null;
+    var m = seg.match(/^(.*?)\s*\[([^\|\]]*)\|([^\|\]]*)\|([^\]]*)\]$/);
+    if (!m) return {name:seg, orcid:'', dept:'', college:''};
+    return {name:m[1].trim(), orcid:m[2].trim(), dept:m[3].trim(), college:m[4].trim()};
+  }).filter(Boolean);
+}
+
+function initials(name) {
+  var parts = String(name||'').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return '?';
+  var first = parts[0].replace(/^Dr\.?$/i,'')[0] || parts[0][0];
+  var last = parts.length > 1 ? parts[parts.length-1][0] : '';
+  return (first+last).toUpperCase() || parts[0][0].toUpperCase();
+}
+
+function searchByOrcid() {
+  var raw = document.getElementById('orcid-search-input').value.trim();
+  var el  = document.getElementById('orcid-results');
+  var printBtn = document.getElementById('orcid-print-btn');
+  if (!raw) { el.innerHTML=''; printBtn.style.display='none'; return; }
+  var target = normOrcid(raw);
+  if (target.length < 6) { el.innerHTML = '<div class="empty-hint">Enter a valid ORCID iD (e.g. 0000-0002-1825-0097).</div>'; printBtn.style.display='none'; return; }
+
+  var matches = [];
+  allRecords.forEach(function(p) {
+    if (p.piOrcid && normOrcid(p.piOrcid) === target) matches.push({role:'Principal Investigator', name:p.piName, dept:p.piDept, college:p.piCollege, record:p});
+    parseCoPis(p.coPis).forEach(function(c){
+      if (c.orcid && normOrcid(c.orcid) === target) matches.push({role:'Co-Principal Investigator', name:c.name, dept:c.dept, college:c.college, record:p});
+    });
+  });
+
+  if (!matches.length) {
+    el.innerHTML = '<div class="empty"><div style="font-size:2rem;margin-bottom:.5rem">🔍</div><div style="font-weight:700">No projects found for this ORCID iD.</div></div>';
+    printBtn.style.display='none';
+    return;
+  }
+
+  function listBlock(title, arr) {
+    if (!arr.length) return '';
+    return '<div style="margin-top:.5rem"><strong style="font-size:.78rem;color:#1a2744">'+title+':</strong>' +
+      '<ul style="margin:.25rem 0 0 1.1rem;font-size:.8rem;line-height:1.55">' +
+      arr.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('') + '</ul></div>';
+  }
+
+  // ── de-dup matches by project (a person normally appears once per project, but guard anyway) ──
+  var seenProj = {};
+  var uniqMatches = matches.filter(function(m){
+    var key = m.role + '|' + (m.record.projectId||m.record.projectTitle);
+    if (seenProj[key]) return false;
+    seenProj[key] = true;
+    return true;
+  });
+
+  var personName = uniqMatches[0].name;
+  var depts = [], colleges = [];
+  uniqMatches.forEach(function(m){
+    if (m.dept && depts.indexOf(m.dept) === -1) depts.push(m.dept);
+    if (m.college && colleges.indexOf(m.college) === -1) colleges.push(m.college);
+  });
+
+  // ── summary counters ──
+  var asPI = 0, asCoPI = 0, extramural = 0, intramural = 0, completed = 0, ongoing = 0;
+  var totalPubs = 0, totalPats = 0, totalCprs = 0, totalAwds = 0;
+  uniqMatches.forEach(function(m) {
+    var p = m.record;
+    if (m.role === 'Principal Investigator') asPI++; else asCoPI++;
+    if (p.fundingType === 'Extramural') extramural++;
+    if (p.fundingType === 'Intramural') intramural++;
+    if (p.completion === 'Yes') completed++; else ongoing++;
+    totalPubs += p.publications ? p.publications.split(' || ').filter(Boolean).length : 0;
+    totalPats += p.patents      ? p.patents.split('; ').filter(Boolean).length      : 0;
+    totalCprs += p.copyrights   ? p.copyrights.split('; ').filter(Boolean).length   : 0;
+    totalAwds += p.awards       ? p.awards.split('; ').filter(Boolean).length       : 0;
+  });
+
+  function pstat(n, l) { return '<div class="pstat"><div class="pstat-n">'+n+'</div><div class="pstat-l">'+l+'</div></div>'; }
+
+  var profileHtml =
+    '<div class="profile-card">' +
+      '<div class="avatar-circle">'+esc(initials(personName))+'</div>' +
+      '<div class="profile-id">' +
+        '<div class="profile-name">'+esc(personName)+'</div>' +
+        '<div class="profile-meta">' +
+          (depts.length ? '🏛 '+esc(depts.join(', '))+'<br>' : '') +
+          (colleges.length ? '🎓 '+esc(colleges.join(', '))+'<br>' : '') +
+          '🔗 ORCID: '+esc(raw) +
+        '</div>' +
+      '</div>' +
+      '<div class="profile-stats">' +
+        pstat(uniqMatches.length, 'Total Projects') +
+        pstat(asPI, 'As PI') +
+        pstat(asCoPI, 'As Co-PI') +
+        pstat(extramural, 'Extramural') +
+        pstat(intramural, 'Intramural') +
+        pstat(completed, 'Completed') +
+        pstat(ongoing, 'Ongoing') +
+        pstat(totalPubs, 'Publications') +
+        pstat(totalPats, 'Patents') +
+        pstat(totalCprs, 'Copyrights') +
+        pstat(totalAwds, 'Awards') +
+      '</div>' +
+    '</div>';
+
+  var tableRows = uniqMatches.map(function(m) {
+    var p = m.record;
+    var isPI = m.role === 'Principal Investigator';
+    var roleBadge = '<span class="badge" style="background:'+(isPI?'#1a2744':'#ede9fe')+';color:'+(isPI?'#fff':'#5b21b6')+'">'+(isPI?'PI':'Co-PI')+'</span>';
+    var completionBadge = p.completion==='Yes' ? '<span class="badge" style="background:#dcfce7;color:#166534">Completed</span>' : '<span class="badge" style="background:#fef3c7;color:#92400e">Ongoing</span>';
+    var pubCount = p.publications ? p.publications.split(' || ').filter(Boolean).length : 0;
+    var patCount = p.patents      ? p.patents.split('; ').filter(Boolean).length      : 0;
+    return '<tr>' +
+      '<td style="font-family:Courier New,monospace;font-size:.75rem">'+esc(p.projectId)+'</td>' +
+      '<td>'+esc(p.projectTitle)+'</td>' +
+      '<td>'+roleBadge+'</td>' +
+      '<td>'+esc(p.yearStart||'—')+'</td>' +
+      '<td>'+esc(p.fundingType||'—')+'</td>' +
+      '<td>'+completionBadge+'</td>' +
+      '<td style="text-align:center">'+pubCount+'</td>' +
+      '<td style="text-align:center">'+patCount+'</td>' +
+    '</tr>';
+  }).join('');
+
+  var tableHtml =
+    '<div class="card" style="overflow-x:auto">' +
+      '<div class="section-hd">Project Involvement — '+esc(personName)+'</div>' +
+      '<table class="orcid-table"><thead><tr>' +
+        '<th>Project ID</th><th>Title</th><th>Role</th><th>Year</th><th>Funding</th><th>Status</th><th>Pubs</th><th>Patents</th>' +
+      '</tr></thead><tbody>'+tableRows+'</tbody></table>' +
+    '</div>';
+
+  var detailCards = uniqMatches.map(function(m) {
+    var p = m.record;
+    var pubs = p.publications ? p.publications.split(' || ').filter(Boolean) : [];
+    var pats = p.patents      ? p.patents.split('; ').filter(Boolean)      : [];
+    var cprs = p.copyrights   ? p.copyrights.split('; ').filter(Boolean)   : [];
+    var awds = p.awards       ? p.awards.split('; ').filter(Boolean)       : [];
+    if (!pubs.length && !pats.length && !cprs.length && !awds.length) return '';
+    return '<div class="card card-accent" style="margin-bottom:.8rem">' +
+      '<div class="pub-title">'+esc(p.projectTitle)+' <span style="font-size:.7rem;color:#5a5a7a;font-weight:400">('+esc(p.projectId)+')</span></div>' +
+      listBlock('Publications', pubs) + listBlock('Patents', pats) + listBlock('Copyrights', cprs) + listBlock('Awards / Recognition', awds) +
+      '</div>';
+  }).join('');
+
+  el.innerHTML = profileHtml + tableHtml + (detailCards ? '<div class="section-hd" style="margin-top:1.2rem">Outputs Detail</div>' + detailCards : '');
+  printBtn.style.display = '';
+}
+
+function printOrcidResults() {
+  window.print();
+}
+
+function clearOrcidSearch() {
+  document.getElementById('orcid-search-input').value = '';
+  document.getElementById('orcid-results').innerHTML = '';
+  document.getElementById('orcid-print-btn').style.display = 'none';
+}
+
+function renderRecords() {
+  var s   = (document.getElementById('f-search').value || '').toLowerCase();
+  var cat = document.getElementById('f-fcategory').value;
+  var col = document.getElementById('f-fcollege').value;
+  var fnd = document.getElementById('f-ffunding').value;
+  var cmp = document.getElementById('f-fcompletion').value;
+
+  var filtered = allRecords.filter(function(p) {
+    var searchStr = (p.projectTitle||'')+(p.projectId||'')+(p.piName||'');
+    var ms  = !s   || searchStr.toLowerCase().includes(s);
+    var mc  = !cat || p.category === cat;
+    var mco = !col || (p.colleges||'').indexOf(col) > -1 || p.piCollege===col;
+    var mf  = !fnd || p.fundingType === fnd;
+    var mcm = !cmp || p.completion === cmp;
+    return ms && mc && mco && mf && mcm;
+  });
+
+  var el = document.getElementById('records-list');
+  document.getElementById('rec-count').textContent = filtered.length + ' of ' + allRecords.length + ' records';
+
+  if (!filtered.length) {
+    el.innerHTML = '<div class="empty"><div style="font-size:2.5rem;margin-bottom:.7rem">📭</div><div style="font-weight:700">'+(allRecords.length===0?'No projects yet.':'No results match filters.')+'</div>'+(allRecords.length===0?'<button class="btn-red" style="margin-top:1rem" onclick="show(\'submit\',document.querySelectorAll(\'.nav-btn\')[1])">Submit First</button>':'')+'</div>';
+    return;
+  }
+
+  el.innerHTML = filtered.map(function(p) {
+    var completionBadge = p.completion==='Yes' ?
+      '<span class="badge" style="background:#dcfce7;color:#166534">✅ Completed</span>' :
+      '<span class="badge" style="background:#fef3c7;color:#92400e">⏳ Ongoing</span>';
+    var fundBadge = p.fundingType ? '<span class="badge" style="background:#ede9fe;color:#5b21b6">'+esc(p.fundingType)+'</span>' : '';
+    var catBadge  = p.category ? '<span class="badge bidx">'+esc(p.category)+'</span>' : '';
+    var ctBadge   = p.clinicalTrial==='Yes' ? '<span class="badge" style="background:#fee2e2;color:#991b1b">Clinical Trial'+(p.ctriNumber?': '+esc(p.ctriNumber):'')+'</span>' : '';
+    var trBadge   = p.translational==='Yes' ? '<span class="badge" style="background:#e0f2fe;color:#075985">Translational</span>' : '';
+    var colleges  = (p.colleges||p.piCollege||'').split(',').filter(Boolean);
+    var collegeBadges = colleges.map(function(c){ return '<span style="font-size:.7rem;background:#1a2744;color:#fff;padding:.15rem .45rem;border-radius:3px;font-weight:700;margin:.1rem">'+esc(c.trim())+'</span>'; }).join('');
+    var sdgStr = p.sdgGoals ? '<span style="font-size:.7rem;background:#e0f2fe;color:#075985;padding:.15rem .5rem;border-radius:3px;font-weight:700;margin:.1rem">🌍 '+esc(p.sdgGoals)+'</span>' : '';
+    var fundLine = p.fundingType==='Extramural' ?
+      ('Agency: '+esc(p.fundAgency||'—')+(p.fundTotal?' · Budget: ₹'+esc(p.fundTotal):'')) :
+      (p.fundingType==='Intramural' ? ('Intra/Seed amount: ₹'+esc(p.intraAmount||'—')) : '');
+    var counts = [];
+    if (p.publications) counts.push('📄 '+p.publications.split(' || ').filter(Boolean).length+' publication(s)');
+    if (p.patents)      counts.push('🧪 '+p.patents.split('; ').filter(Boolean).length+' patent(s)');
+    if (p.awards)        counts.push('🏆 '+p.awards.split('; ').filter(Boolean).length+' award(s)');
+
+    return '<div class="card card-accent" style="margin-bottom:.9rem">' +
+      '<div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap">' +
+      '<div style="flex:1">' +
+      '<div class="pub-title">'+esc(p.projectTitle)+'</div>' +
+      '<div class="pub-meta">ID: '+esc(p.projectId)+' · PI: '+esc(p.piName)+(p.piDept?' ('+esc(p.piDept)+')':'')+'</div>' +
+      (p.coPis?'<div class="pub-meta" style="font-size:.78rem">Co-PI(s): '+esc(p.coPis)+'</div>':'') +
+      (fundLine?'<div style="font-size:.82rem;color:#5a5a7a;margin-bottom:.35rem">'+fundLine+'</div>':'') +
+      '<div style="display:flex;gap:.2rem;flex-wrap:wrap;align-items:center">' +
+      collegeBadges + catBadge + fundBadge + completionBadge + trBadge + ctBadge + sdgStr + '</div>' +
+      (counts.length?'<div style="font-size:.75rem;color:#5a5a7a;margin-top:.5rem">'+counts.join(' &nbsp;·&nbsp; ')+'</div>':'') +
+      '</div>' +
+      '<div style="font-size:.72rem;color:#5a5a7a;text-align:right;min-width:90px">Started '+esc(p.yearStart||'')+'<br>'+esc(p.submittedAt||'')+'</div>' +
+      '</div></div>';
+  }).join('');
+}
+
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function updateStats() {
+  document.getElementById('s-total').textContent      = allRecords.length;
+  document.getElementById('s-ongoing').textContent    = allRecords.filter(function(p){return p.completion==='No';}).length;
+  document.getElementById('s-completed').textContent  = allRecords.filter(function(p){return p.completion==='Yes';}).length;
+  document.getElementById('s-extramural').textContent = allRecords.filter(function(p){return p.fundingType==='Extramural';}).length;
+
+  var rec = document.getElementById('home-recent');
+  if (!allRecords.length) { rec.innerHTML = '<div style="color:#5a5a7a;font-style:italic">No submissions yet.</div>'; return; }
+  rec.innerHTML = '<div class="section-hd">Recent Submissions</div>' +
+    allRecords.slice(0,3).map(function(p) {
+      var completionBadge = p.completion==='Yes' ? '<span class="badge" style="background:#dcfce7;color:#166534">Completed</span>' : '<span class="badge" style="background:#fef3c7;color:#92400e">Ongoing</span>';
+      var colleges = (p.colleges||p.piCollege||'').split(',').filter(Boolean);
+      var collegeBadges = colleges.map(function(c){ return '<span style="font-size:.7rem;background:#1a2744;color:#fff;padding:.1rem .4rem;border-radius:3px;font-weight:700">'+esc(c.trim())+'</span>'; }).join(' ');
+      return '<div class="card card-accent" style="margin-bottom:.8rem">' +
+        '<div class="pub-title">'+esc(p.projectTitle)+'</div>' +
+        '<div class="pub-meta">PI: '+esc(p.piName)+' · ID: '+esc(p.projectId)+'</div>' +
+        '<div style="display:flex;gap:.2rem;flex-wrap:wrap;align-items:center">' + collegeBadges +
+        (p.category?'<span class="badge bidx">'+esc(p.category)+'</span>':'') +
+        (p.fundingType?'<span class="badge" style="background:#ede9fe;color:#5b21b6">'+esc(p.fundingType)+'</span>':'') +
+        completionBadge + '</div></div>';
+    }).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+// EXCEL DOWNLOAD
+// ══════════════════════════════════════════════════════════
+var _pendingCollege = 'SMC';
+
+function openPwdModal(college) {
+  _pendingCollege = college || 'SMC';
+  var label = COLLEGE_NAMES[_pendingCollege] || _pendingCollege;
+  document.getElementById('pwd-college-label').textContent = label;
+  document.getElementById('pwd-college-desc').textContent  = label;
+  document.getElementById('pwd-modal').classList.add('open');
+  document.getElementById('admin-pwd-input').value = '';
+  document.getElementById('pwd-err').style.display = 'none';
+  document.getElementById('admin-pwd-input').focus();
+}
+function closePwdModal() { document.getElementById('pwd-modal').classList.remove('open'); document.getElementById('pwd-err').style.display='none'; document.getElementById('admin-pwd-input').value=''; }
+
+function doAdminDownload() {
+  var pwd = document.getElementById('admin-pwd-input').value;
+  if (pwd !== CONFIG.ADMIN_PASSWORD) { document.getElementById('pwd-err').style.display='block'; return; }
+  closePwdModal();
+  generateExcel(_pendingCollege);
+}
+
+function xlsxDownload(wb, filename) {
+  try {
+    var wbout = XLSX.write(wb, {bookType:'xlsx', type:'base64'});
+    var a = document.createElement('a');
+    a.href = 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + wbout;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); }, 2000);
+    showToast('✅ ' + filename + ' downloaded!', '#16a34a', 5000);
+  } catch(e) {
+    showToast('❌ Excel error: ' + e.message, '#c8102e', 8000);
+    console.error('xlsxDownload error:', e);
+  }
+}
+
+function generateExcel(college) {
+  if (!allRecords.length) { showToast('No records to download — load some data first', '#d97706', 5000); return; }
+  if (typeof XLSX === 'undefined') { showToast('❌ XLSX library not loaded. Check internet connection.', '#c8102e', 6000); return; }
+
+  var label = COLLEGE_NAMES[college] || college;
+  var recs = college === 'ALL' ? allRecords : allRecords.filter(function(p){ return (p.colleges||p.piCollege||'').indexOf(college) > -1; });
+  if (!recs.length && college !== 'ALL') { showToast('No records found for ' + label, '#d97706', 5000); return; }
+
+  var headers = [
+    'S.No','Project Title','Unique Project ID','Category','Year of Starting','Completion','Completion Date',
+    'PI Name','PI ORCID','PI Department','PI College','Co-PI(s)',
+    'Translational Research','Clinical Trial','CTRI Number','SDG Goals',
+    'IEC Approval No.','IEC Clearance Date','IEC Validity Date',
+    'Funding Type','Funding Agency','Total Budget (₹)','1st Installment (₹)','1st Installment Date','Additional Installments',
+    'Funded Intra/Seed','Intra/Seed Amount (₹)','Date of Sanction',
+    'Project Imprint - First','Project Imprint - Second','Project Imprint - Third',
+    'Publications','Patents','Copyrights','Awards','Submitted Date'
+  ];
+  var colWidths = [6,42,18,12,10,11,14,22,22,22,10,40,12,12,18,14,16,16,16,12,22,14,14,16,28,14,16,14,28,28,28,50,40,30,30,18];
+
+  var rowData = recs.map(function(p, i) {
+    return [
+      i+1, p.projectTitle||'', p.projectId||'', p.category||'', p.yearStart||'', p.completion||'', p.completionDate||'',
+      p.piName||'', p.piOrcid||'', p.piDept||'', p.piCollege||'', p.coPis||'',
+      p.translational||'', p.clinicalTrial||'', p.ctriNumber||'', p.sdgGoals||'',
+      p.iecNumber||'', p.iecDate||'', p.iecValidity||'',
+      p.fundingType||'', p.fundAgency||'', p.fundTotal||'', p.inst1Amount||'', p.inst1Date||'', p.additionalInstallments||'',
+      p.fundedIntra||'', p.intraAmount||'', p.intraSanctionDate||'',
+      p.imprintYear1||'', p.imprintYear2||'', p.imprintYear3||'',
+      p.publications||'', p.patents||'', p.copyrights||'', p.awards||'', p.submittedAt||''
+    ];
+  });
+
+  function makeSheet(rows) {
+    var wsData = [headers].concat(rows);
+    var ws = XLSX.utils.aoa_to_sheet(wsData);
+    ws['!cols'] = colWidths.map(function(w){ return {wch:w}; });
+    return ws;
+  }
+
+  var wb = XLSX.utils.book_new();
+  var date = new Date().toISOString().split('T')[0];
+
+  if (college === 'ALL') {
+    XLSX.utils.book_append_sheet(wb, makeSheet(rowData), 'All Projects');
+    ['SMC','SDC','AHS','CRF'].forEach(function(c) {
+      var cRows = rowData.filter(function(r){ return String(r[10]).indexOf(c)>-1 || String(r[11]).indexOf(c)>-1; });
+      if (cRows.length) XLSX.utils.book_append_sheet(wb, makeSheet(cRows), c + ' Projects');
+    });
+    xlsxDownload(wb, 'Research_Projects_ALL_' + date + '.xlsx');
+  } else {
+    XLSX.utils.book_append_sheet(wb, makeSheet(rowData), label.substring(0,31) + ' Projects');
+    xlsxDownload(wb, 'Research_Projects_' + college + '_' + date + '.xlsx');
+  }
+}
+
+function showToast(msg, bg, dur) {
+  var t=document.getElementById('toast'); t.textContent=msg; t.style.background=bg||'#1a2744'; t.style.display='block';
+  setTimeout(function(){t.style.display='none';},dur||3000);
+}
+</script>
+</body>
+</html>
