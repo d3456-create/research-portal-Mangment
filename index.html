@@ -114,6 +114,16 @@ a{color:#c8102e}
 .x-btn{background:none;border:none;color:#c8102e;font-weight:700;font-size:1rem;cursor:pointer;line-height:1;padding:.2rem .4rem}
 .x-btn:hover{color:#a50d25}
 .empty-hint{color:#5a5a7a;font-size:.8rem;font-style:italic;margin-bottom:.5rem}
+.sr-toggle{margin-top:.6rem;padding-top:.5rem;border-top:1px dashed #d4c9b0;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#4338ca;cursor:pointer;user-select:none}
+.sr-toggle:hover{color:#312e81}
+.sr-caret{display:inline-block;transition:transform .15s;width:.8em}
+.sr-toggle.open .sr-caret{transform:rotate(90deg)}
+.sr-details{margin-top:.4rem;background:#f5f0e8;border:1px solid #d4c9b0;border-radius:5px;padding:.6rem .8rem}
+.sr-entry{padding:.4rem 0;border-bottom:1px dashed #d4c9b0}
+.sr-entry:last-child{border-bottom:none}
+.sr-entry-date{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#5a5a7a;margin-bottom:.2rem}
+.sr-entry-row{font-size:.82rem;line-height:1.5;margin-top:.1rem}
+.sr-entry-label{font-weight:700;color:#1a2744}
 .subcard{border-top:2px dashed #d4c9b0;margin-top:1rem;padding-top:1rem}
 .currency-wrap{position:relative}
 .currency-wrap input{padding-left:1.75rem}
@@ -148,14 +158,15 @@ a{color:#c8102e}
 <!-- PASSWORD MODAL -->
 <div class="pwd-modal" id="pwd-modal">
   <div class="pwd-box">
-    <div style="font-size:1.2rem;font-weight:700;margin-bottom:.3rem">🔒 Download <span id="pwd-college-label">Excel</span></div>
-    <div style="font-size:.85rem;color:#5a5a7a;margin-bottom:1.2rem">Enter the master password to download the <span id="pwd-college-desc">Excel</span> file</div>
+    <div style="font-size:1.2rem;font-weight:700;margin-bottom:.3rem">🔒 <span id="pwd-action-label">Download</span> <span id="pwd-college-label">Excel</span></div>
+    <div style="font-size:.85rem;color:#5a5a7a;margin-bottom:1.2rem">Enter the master password to <span id="pwd-action-desc">download the</span> <span id="pwd-college-desc">Excel</span><span id="pwd-action-suffix"> file</span></div>
     <div class="fld"><label class="lbl">Master Password</label>
       <input type="password" id="admin-pwd-input" placeholder="Enter master password..." onkeydown="if(event.key==='Enter')doAdminDownload()">
     </div>
     <div id="pwd-err" style="color:#c8102e;font-size:.82rem;margin-bottom:.8rem;display:none">Incorrect password. Try again.</div>
+    <div id="import-progress" style="display:none;font-size:.82rem;color:#5a5a7a;margin-bottom:.8rem"></div>
     <div style="display:flex;gap:.7rem">
-      <button class="btn-red" onclick="doAdminDownload()">Download</button>
+      <button class="btn-red" id="pwd-confirm-btn" onclick="doAdminDownload()">Download</button>
       <button class="btn-out" onclick="closePwdModal()">Cancel</button>
     </div>
   </div>
@@ -473,6 +484,18 @@ a{color:#c8102e}
     <div class="fld"><label class="lbl">Third</label><textarea id="p-imprint-3" rows="2" placeholder="Imprint / progress note — third stage"></textarea></div>
   </div>
 
+  <!-- ⑦A STATUS / REMARK & ACTION PLAN -->
+  <div class="card">
+    <div class="section-hd">Status / Remark &amp; Action Plan <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:.8rem;color:#5a5a7a">(log book — add as many dated entries as needed)</span></div>
+    <div class="dyn-add-row" style="grid-template-columns:.8fr 1.3fr 1.3fr auto">
+      <div class="fld"><label class="lbl">Date</label><input id="sr-date" type="date"></div>
+      <div class="fld"><label class="lbl">Status / Remark</label><textarea id="sr-remark" rows="2" placeholder="e.g. Data collection 60% complete, on track"></textarea></div>
+      <div class="fld"><label class="lbl">Action Plan</label><textarea id="sr-action" rows="2" placeholder="e.g. Complete recruitment by next month, begin analysis"></textarea></div>
+      <button class="btn-indigo" onclick="addStatusRemark()">+ Add Entry</button>
+    </div>
+    <div class="dyn-list" id="status-remark-list"></div>
+  </div>
+
   <!-- ⑧ PUBLICATIONS -->
   <div class="card">
     <div class="section-hd">Publications Arising From This Project <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:.8rem;color:#5a5a7a">(Vancouver style, optional)</span></div>
@@ -602,6 +625,20 @@ a{color:#c8102e}
       <option value="Yes">Completed</option><option value="No">Ongoing</option>
     </select>
   </div>
+  <div class="card" style="border:1.5px solid #bbf7d0;background:linear-gradient(135deg,#f0fdf4 0%,#fffdf8 100%)">
+    <div class="section-hd" style="color:#16a34a;border-color:#bbf7d0">📥 Import Legacy Data from Excel</div>
+    <div style="font-size:.78rem;color:#5a5a7a;margin-bottom:.7rem">Upload your existing project-tracking Excel sheet. Each row gets pushed into the Google Sheet as a project record (same backend the submit form uses). Column headers should roughly match the export format — unmatched columns are ignored.</div>
+    <input type="file" id="import-file-input" accept=".xlsx,.xls" style="display:none" onchange="handleImportFileSelect(event)">
+    <div class="upload-z" id="import-upload-z" onclick="document.getElementById('import-file-input').click()">
+      <div id="import-upload-label">📄 Click to choose an .xlsx / .xls file</div>
+    </div>
+    <div id="import-preview" style="display:none;margin-top:.8rem">
+      <div style="font-size:.82rem;margin-bottom:.6rem"><b id="import-row-count">0</b> rows detected.</div>
+      <button class="btn-red btn-sm" onclick="openImportPwdModal()">Push to Google Sheet →</button>
+      <button class="btn-out btn-sm" onclick="cancelImport()">✕ Choose different file</button>
+    </div>
+  </div>
+
   <div id="records-list"><div class="loading" style="padding:2rem">Loading records from Google Sheets...</div></div>
 </div>
 
@@ -612,7 +649,7 @@ a{color:#c8102e}
 // CONFIGURATION — wire this up to your own Apps Script
 // ═══════════════════════════════════════════════
 var CONFIG = {
-  APPS_SCRIPT_URL:"https://script.google.com/macros/s/AKfycbwbgFLoAFXTcY5RfRbzi4vXDeaVO6g38PDwKSmzySwJx5m-hlhTuENhoCua3bRzx3GTAg/exec",
+  APPS_SCRIPT_URL:"https://script.google.com/macros/s/AKfycbwkcK9aLug5Pzebx0gQpyIjWiv7WMO_fVJ7cyx9zI3WzWi6LJ1syLmFqPaWBnrheaZh8A/exec",
   ADMIN_PASSWORD: "",
   AUTO_REFRESH: 30,
   DRIVE_FOLDER_ID: "https://drive.google.com/file/d/1pRIv3jlUrjVq-Vge6l8X70jj8GGpM4Lz/view?usp=sharing"
@@ -630,6 +667,7 @@ var publicationList = [];
 var patentList = [];
 var copyrightList = [];
 var awardList = [];
+var statusRemarkList = [];
 var refreshTimer = null;
 
 var SDG_GOALS = [
@@ -657,7 +695,7 @@ var COLLEGE_NAMES = { SMC:'Santosh Medical College (SMC)', SDC:'Santosh Dental C
 // ── INIT ──
 window.onload = function() {
   buildSdgGrid();
-  renderTrComponents(); renderCoPI(); renderInstallments(); renderPublications(); renderPatents(); renderCopyrights(); renderAwards();
+  renderTrComponents(); renderCoPI(); renderInstallments(); renderPublications(); renderPatents(); renderCopyrights(); renderAwards(); renderStatusRemarks();
   checkConnection();
   loadRecords();
   if (CONFIG.AUTO_REFRESH > 0) {
@@ -904,6 +942,28 @@ function renderAwards() {
   }).join('');
 }
 
+function addStatusRemark() {
+  var dt = document.getElementById('sr-date').value;
+  var remark = document.getElementById('sr-remark').value.trim();
+  var action = document.getElementById('sr-action').value.trim();
+  if (!remark && !action) { showToast('Enter a status/remark or an action plan first', '#c8102e'); return; }
+  statusRemarkList.push({date:dt, remark:remark, action:action});
+  document.getElementById('sr-date').value=''; document.getElementById('sr-remark').value=''; document.getElementById('sr-action').value='';
+  renderStatusRemarks();
+}
+function removeStatusRemark(i) { statusRemarkList.splice(i,1); renderStatusRemarks(); }
+function renderStatusRemarks() {
+  var el = document.getElementById('status-remark-list');
+  if (!statusRemarkList.length) { el.innerHTML='<div class="empty-hint">No status/remark entries added yet.</div>'; return; }
+  el.innerHTML = statusRemarkList.map(function(r,i){
+    return '<div class="dyn-row" style="grid-template-columns:.7fr 1.3fr 1.3fr auto">' +
+      '<span class="badge bidx">'+esc(r.date||'—')+'</span>' +
+      '<span class="dyn-row-text"><strong>Remark:</strong> '+esc(r.remark||'—')+'</span>' +
+      '<span class="dyn-row-text"><strong>Action:</strong> '+esc(r.action||'—')+'</span>' +
+      '<button class="x-btn" onclick="removeStatusRemark('+i+')">✕</button></div>';
+  }).join('');
+}
+
 // ══════════════════════════════════════════════════════════
 // SUBMIT
 // ══════════════════════════════════════════════════════════
@@ -938,6 +998,7 @@ function submitForm() {
   var patStr  = patentList.map(function(p){ return p.title+' ['+p.status+(p.number?'|'+p.number:'')+(p.date?'|'+p.date:'')+']'; }).join('; ');
   var cprStr  = copyrightList.map(function(c){ return c.title+(c.number?' ['+c.number+']':'')+(c.date?' ('+c.date+')':''); }).join('; ');
   var awdStr  = awardList.map(function(a){ return a.title+(a.body?' — '+a.body:'')+(a.year?' ('+a.year+')':''); }).join('; ');
+  var srStr   = statusRemarkList.map(function(r){ return (r.date?'['+r.date+'] ':'')+'Remark: '+(r.remark||'—')+' | Action Plan: '+(r.action||'—'); }).join(' || ');
 
   var pub = {
     projectTitle: title, projectId: pid, category: category, yearStart: yearStart,
@@ -960,7 +1021,7 @@ function submitForm() {
     imprintYear1: document.getElementById('p-imprint-1').value.trim(),
     imprintYear2: document.getElementById('p-imprint-2').value.trim(),
     imprintYear3: document.getElementById('p-imprint-3').value.trim(),
-    publications: pubStr, patents: patStr, copyrights: cprStr, awards: awdStr,
+    publications: pubStr, patents: patStr, copyrights: cprStr, awards: awdStr, statusRemarks: srStr,
     colleges: [piCollege].concat(copiList.map(function(c){return c.college;})).filter(function(v,i,a){return v && v!=='External' && a.indexOf(v)===i;}).join(','),
     submittedAt: new Date().toLocaleString('en-IN')
   };
@@ -998,7 +1059,7 @@ function resetForm() {
   ['p-title','p-id','p-category','p-year-start','p-completion-date','p-pi-name','p-pi-orcid','p-pi-dept','p-pi-college',
    'p-ctri','p-iec-number','p-iec-date','p-iec-validity','p-funding-type','p-fund-agency','p-fund-total',
    'p-inst1-amt','p-inst1-date','p-intra-amt','p-intra-date','p-imprint-1','p-imprint-2','p-imprint-3'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
-  ynState = {}; selSdgGoals=[]; trComponentList=[]; copiList=[]; installmentList=[]; publicationList=[]; patentList=[]; copyrightList=[]; awardList=[];
+  ynState = {}; selSdgGoals=[]; trComponentList=[]; copiList=[]; installmentList=[]; publicationList=[]; patentList=[]; copyrightList=[]; awardList=[]; statusRemarkList=[];
   _multiChipState = { 'tr-outcome': [] };
   ['tr-outcome-label'].forEach(function(id){ var el=document.getElementById(id); if(el) el.textContent=''; });
   document.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on','red','green');});
@@ -1010,7 +1071,7 @@ function resetForm() {
   document.getElementById('ctri-fld').style.display='none';
   document.getElementById('section-extramural').style.display='none';
   document.getElementById('section-intramural').style.display='none';
-  renderTrComponents(); renderCoPI(); renderInstallments(); renderPublications(); renderPatents(); renderCopyrights(); renderAwards();
+  renderTrComponents(); renderCoPI(); renderInstallments(); renderPublications(); renderPatents(); renderCopyrights(); renderAwards(); renderStatusRemarks();
 }
 
 // ══════════════════════════════════════════════════════════
@@ -1018,9 +1079,9 @@ function resetForm() {
 // ══════════════════════════════════════════════════════════
 function loadRecords() {
   if (!CONFIG.APPS_SCRIPT_URL || CONFIG.APPS_SCRIPT_URL === '') {
-    updateStats(); renderRecords(); return;
+    updateStats(); renderRecords(); return Promise.resolve();
   }
-  fetch(CONFIG.APPS_SCRIPT_URL + '?action=list')
+  return fetch(CONFIG.APPS_SCRIPT_URL + '?action=list')
     .then(function(r){ return r.json(); })
     .then(function(data){ allRecords = data.records || data || []; updateStats(); renderRecords(); })
     .catch(function(){ updateStats(); renderRecords(); });
@@ -1213,6 +1274,7 @@ function renderRecords() {
   });
 
   var el = document.getElementById('records-list');
+  window._recFiltered = filtered;
   document.getElementById('rec-count').textContent = filtered.length + ' of ' + allRecords.length + ' records';
 
   if (!filtered.length) {
@@ -1220,7 +1282,7 @@ function renderRecords() {
     return;
   }
 
-  el.innerHTML = filtered.map(function(p) {
+  el.innerHTML = filtered.map(function(p, idx) {
     var completionBadge = p.completion==='Yes' ?
       '<span class="badge" style="background:#dcfce7;color:#166534">✅ Completed</span>' :
       '<span class="badge" style="background:#fef3c7;color:#92400e">⏳ Ongoing</span>';
@@ -1238,6 +1300,41 @@ function renderRecords() {
     if (p.publications) counts.push('📄 '+p.publications.split(' || ').filter(Boolean).length+' publication(s)');
     if (p.patents)      counts.push('🧪 '+p.patents.split('; ').filter(Boolean).length+' patent(s)');
     if (p.awards)        counts.push('🏆 '+p.awards.split('; ').filter(Boolean).length+' award(s)');
+    var srEntries = p.statusRemarks ? p.statusRemarks.split(' || ').filter(Boolean) : [];
+    var srId = 'sr-details-'+idx;
+    var srHeaderParts = [];
+    if (srEntries.length) {
+      srHeaderParts.push('<span class="sr-toggle" id="sr-toggle-'+idx+'" onclick="toggleStatusRemark('+idx+')"><span class="sr-caret" id="sr-caret-'+idx+'">▸</span> 📝 Status / Remark &amp; Action Plan ('+srEntries.length+')</span>');
+    }
+    srHeaderParts.push('<span class="sr-toggle" onclick="editStatusRemark('+idx+')" style="margin-left:.9rem">✏️ Edit Status / Action Plan</span>');
+    var srToggle = '<div style="display:flex;flex-wrap:wrap;align-items:center">' + srHeaderParts.join('') + '</div>';
+
+    var srBlock;
+    if (srEditIdx === idx) {
+      var todayStr = new Date().toISOString().slice(0,10);
+      srBlock = '<div class="sr-details" id="'+srId+'" style="display:block">' +
+        (srEditEntries.length ? srEditEntries.map(function(e,ei){
+          return '<div class="sr-entry" style="display:flex;justify-content:space-between;gap:.6rem;align-items:flex-start">' +
+            '<div style="flex:1">' + (e.date?'<div class="sr-entry-date">'+esc(e.date)+'</div>':'') +
+            '<div class="sr-entry-row"><span class="sr-entry-label">Status / Remark:</span> '+esc(e.remark||'—')+'</div>' +
+            '<div class="sr-entry-row"><span class="sr-entry-label">Action Plan:</span> '+esc(e.action||'—')+'</div>' +
+            '</div><button class="x-btn" onclick="removeSrEditEntry('+ei+')" title="Remove entry">✕</button></div>';
+        }).join('') : '<div class="empty-hint">No entries yet — add one below.</div>') +
+        '<div class="dyn-add-row" style="grid-template-columns:.8fr 1.3fr 1.3fr auto;margin-top:.6rem">' +
+        '<div class="fld"><label class="lbl">Date</label><input id="sr-edit-date-'+idx+'" type="date" value="'+todayStr+'"></div>' +
+        '<div class="fld"><label class="lbl">Status / Remark</label><textarea id="sr-edit-remark-'+idx+'" rows="2"></textarea></div>' +
+        '<div class="fld"><label class="lbl">Action Plan</label><textarea id="sr-edit-action-'+idx+'" rows="2"></textarea></div>' +
+        '<button class="btn-indigo btn-sm" onclick="addSrEditEntry('+idx+')">+ Add Entry</button>' +
+        '</div>' +
+        '<div style="display:flex;gap:.6rem;margin-top:.7rem">' +
+        '<button class="btn-red btn-sm" onclick="saveSrEdit('+idx+')">💾 Save Changes</button>' +
+        '<button class="btn-out btn-sm" onclick="cancelSrEdit()">Cancel</button>' +
+        '</div></div>';
+    } else {
+      srBlock = srEntries.length ?
+        '<div class="sr-details" id="'+srId+'" style="display:none">' +
+        srEntries.map(parseSrEntryHtml).join('') + '</div>' : '';
+    }
 
     return '<div class="card card-accent" style="margin-bottom:.9rem">' +
       '<div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap">' +
@@ -1249,15 +1346,94 @@ function renderRecords() {
       '<div style="display:flex;gap:.2rem;flex-wrap:wrap;align-items:center">' +
       collegeBadges + catBadge + fundBadge + completionBadge + trBadge + ctBadge + sdgStr + '</div>' +
       (counts.length?'<div style="font-size:.75rem;color:#5a5a7a;margin-top:.5rem">'+counts.join(' &nbsp;·&nbsp; ')+'</div>':'') +
+      srToggle + srBlock +
       '</div>' +
       '<div style="font-size:.72rem;color:#5a5a7a;text-align:right;min-width:90px">Started '+esc(p.yearStart||'')+'<br>'+esc(p.submittedAt||'')+'</div>' +
       '</div></div>';
   }).join('');
 }
 
+function parseSrEntry(str) {
+  str = String(str||'');
+  var m = str.match(/^(?:\[(.*?)\]\s*)?Remark:\s*([\s\S]*?)\s*\|\s*Action Plan:\s*([\s\S]*)$/);
+  if (!m) return { date:'', remark:str, action:'' };
+  return { date:m[1]||'', remark:m[2]||'', action:m[3]||'' };
+}
+function parseSrEntryHtml(str) {
+  var e = parseSrEntry(str);
+  return '<div class="sr-entry">' +
+    (e.date ? '<div class="sr-entry-date">'+esc(e.date)+'</div>' : '') +
+    '<div class="sr-entry-row"><span class="sr-entry-label">Status / Remark:</span> '+esc(e.remark||'—')+'</div>' +
+    '<div class="sr-entry-row"><span class="sr-entry-label">Action Plan:</span> '+esc(e.action||'—')+'</div>' +
+    '</div>';
+}
+
+function toggleStatusRemark(idx) {
+  var block = document.getElementById('sr-details-'+idx);
+  var caret = document.getElementById('sr-caret-'+idx);
+  if (!block) return;
+  var open = block.style.display !== 'none';
+  block.style.display = open ? 'none' : 'block';
+  if (caret) caret.textContent = open ? '▸' : '▾';
+  var toggleEl = document.getElementById('sr-toggle-'+idx);
+  if (toggleEl) toggleEl.classList.toggle('open', !open);
+}
+
 function esc(s) {
   if (!s) return '';
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ══════════════════════════════════════════════════════════
+// EDIT STATUS / REMARK & ACTION PLAN ON AN EXISTING RECORD
+// ══════════════════════════════════════════════════════════
+var srEditIdx = null;
+var srEditEntries = [];
+
+function editStatusRemark(idx) {
+  var p = window._recFiltered[idx];
+  if (!p) return;
+  srEditIdx = idx;
+  srEditEntries = (p.statusRemarks ? p.statusRemarks.split(' || ').filter(Boolean) : []).map(parseSrEntry);
+  renderRecords();
+  var el = document.getElementById('sr-details-'+idx);
+  if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function cancelSrEdit() { srEditIdx = null; srEditEntries = []; renderRecords(); }
+
+function removeSrEditEntry(i) { srEditEntries.splice(i,1); renderRecords(); }
+
+function addSrEditEntry(idx) {
+  var dt = document.getElementById('sr-edit-date-'+idx).value;
+  var rm = document.getElementById('sr-edit-remark-'+idx).value.trim();
+  var ac = document.getElementById('sr-edit-action-'+idx).value.trim();
+  if (!rm && !ac) { showToast('Add a status/remark or action plan first.', '#d97706', 4000); return; }
+  srEditEntries.push({date:dt, remark:rm, action:ac});
+  renderRecords();
+}
+
+function saveSrEdit(idx) {
+  var p = window._recFiltered[idx];
+  if (!p) return;
+  var srStr = srEditEntries.map(function(r){ return (r.date?'['+r.date+'] ':'')+'Remark: '+(r.remark||'—')+' | Action Plan: '+(r.action||'—'); }).join(' || ');
+
+  p.statusRemarks = srStr;
+  var master = allRecords.find(function(r){
+    return p.projectId ? r.projectId === p.projectId : (r.projectTitle === p.projectTitle && r.piName === p.piName);
+  });
+  if (master) master.statusRemarks = srStr;
+
+  if (CONFIG.APPS_SCRIPT_URL) {
+    fetch(CONFIG.APPS_SCRIPT_URL, {
+      method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({action:'update', projectId:p.projectId, projectTitle:p.projectTitle, piName:p.piName, data:{statusRemarks:srStr}})
+    }).catch(function(){});
+  }
+
+  srEditIdx = null; srEditEntries = [];
+  renderRecords();
+  showToast('✅ Status / Action Plan updated.', '#16a34a', 4000);
 }
 
 var currentFundingFilter = 'Extramural';
@@ -1409,12 +1585,19 @@ function updateStats() {
 // EXCEL DOWNLOAD
 // ══════════════════════════════════════════════════════════
 var _pendingCollege = 'SMC';
+var _pwdAction = 'download'; // 'download' | 'import'
 
 function openPwdModal(college) {
+  _pwdAction = 'download';
   _pendingCollege = college || 'SMC';
   var label = COLLEGE_NAMES[_pendingCollege] || _pendingCollege;
+  document.getElementById('pwd-action-label').textContent = 'Download';
+  document.getElementById('pwd-action-desc').textContent = 'download the';
+  document.getElementById('pwd-action-suffix').textContent = ' file';
+  document.getElementById('pwd-confirm-btn').textContent = 'Download';
   document.getElementById('pwd-college-label').textContent = label;
   document.getElementById('pwd-college-desc').textContent  = label;
+  document.getElementById('import-progress').style.display = 'none';
   document.getElementById('pwd-modal').classList.add('open');
   document.getElementById('admin-pwd-input').value = '';
   document.getElementById('pwd-err').style.display = 'none';
@@ -1425,8 +1608,182 @@ function closePwdModal() { document.getElementById('pwd-modal').classList.remove
 function doAdminDownload() {
   var pwd = document.getElementById('admin-pwd-input').value;
   if (pwd !== CONFIG.ADMIN_PASSWORD) { document.getElementById('pwd-err').style.display='block'; return; }
+  if (_pwdAction === 'import') { closePwdModal(); runBulkImport(); return; }
   closePwdModal();
   generateExcel(_pendingCollege);
+}
+
+// ══════════════════════════════════════════════════════════
+// IMPORT FROM EXCEL → PUSH TO GOOGLE SHEET
+// ══════════════════════════════════════════════════════════
+var _importRows = []; // parsed pub objects awaiting push
+var IMPORT_FIELD_KEYS = [
+  null /* S.No, auto */, 'projectTitle','projectId','category','yearStart','completion','completionDate',
+  'piName','piOrcid','piDept','piCollege','coPis',
+  'translational','clinicalTrial','ctriNumber','sdgGoals',
+  'iecNumber','iecDate','iecValidity',
+  'fundingType','fundAgency','fundTotal','inst1Amount','inst1Date','additionalInstallments',
+  'fundedIntra','intraAmount','intraSanctionDate',
+  'imprintYear1','imprintYear2','imprintYear3',
+  'publications','patents','copyrights','awards','statusRemarks','submittedAt'
+];
+var IMPORT_HEADER_LABELS = [
+  'S.No','Project Title','Unique Project ID','Category','Year of Starting','Completion','Completion Date',
+  'PI Name','PI ORCID','PI Department','PI College','Co-PI(s)',
+  'Translational Research','Clinical Trial','CTRI Number','SDG Goals',
+  'IEC Approval No.','IEC Clearance Date','IEC Validity Date',
+  'Funding Type','Funding Agency','Total Budget (₹)','1st Installment (₹)','1st Installment Date','Additional Installments',
+  'Funded Intra/Seed','Intra/Seed Amount (₹)','Date of Sanction',
+  'Project Imprint - First','Project Imprint - Second','Project Imprint - Third',
+  'Publications','Patents','Copyrights','Awards','Status / Remark & Action Plan','Submitted Date'
+];
+
+function normHdr(s) { return String(s||'').trim().toLowerCase().replace(/[^a-z0-9]/g,''); }
+
+function handleImportFileSelect(evt) {
+  var file = evt.target.files[0];
+  if (!file) return;
+  if (typeof XLSX === 'undefined') { showToast('❌ XLSX library not loaded. Check internet connection.', '#c8102e', 6000); return; }
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var wb = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
+      var ws = wb.Sheets[wb.SheetNames[0]];
+      var rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:false, defval:''});
+      if (!rows.length) { showToast('❌ Sheet is empty.', '#c8102e', 5000); return; }
+
+      var fileHeaders = rows[0];
+      // map each of our known field columns to whichever column index in the file matches it
+      var colForField = {};
+      IMPORT_HEADER_LABELS.forEach(function(label, idx){
+        var key = IMPORT_FIELD_KEYS[idx];
+        if (!key) return;
+        var target = normHdr(label);
+        for (var c=0;c<fileHeaders.length;c++){
+          if (normHdr(fileHeaders[c]) === target) { colForField[key] = c; break; }
+        }
+      });
+      // fallback: also accept plain lowercase field-name headers (projectTitle, piName, etc.)
+      IMPORT_FIELD_KEYS.forEach(function(key){
+        if (!key || colForField[key] !== undefined) return;
+        for (var c=0;c<fileHeaders.length;c++){
+          if (normHdr(fileHeaders[c]) === normHdr(key)) { colForField[key] = c; break; }
+        }
+      });
+
+      var titleCol = colForField['projectTitle'];
+      var parsed = [];
+      for (var r=1;r<rows.length;r++){
+        var row = rows[r];
+        if (!row || !row.length) continue;
+        var titleVal = titleCol!==undefined ? String(row[titleCol]||'').trim() : '';
+        var hasAny = row.some(function(v){ return String(v||'').trim() !== ''; });
+        if (!hasAny) continue;
+        var pub = {};
+        IMPORT_FIELD_KEYS.forEach(function(key){
+          if (!key) return;
+          var c = colForField[key];
+          pub[key] = (c!==undefined && row[c]!==undefined) ? String(row[c]).trim() : '';
+        });
+        if (!pub.projectTitle) pub.projectTitle = titleVal || ('Imported row ' + r);
+        if (!pub.submittedAt) pub.submittedAt = new Date().toLocaleString('en-IN');
+        pub.colleges = pub.piCollege || '';
+        parsed.push(pub);
+      }
+      if (!parsed.length) { showToast('❌ No usable rows found in sheet.', '#c8102e', 5000); return; }
+      _importRows = parsed;
+      document.getElementById('import-upload-label').textContent = '✅ ' + file.name + ' — ' + parsed.length + ' rows parsed';
+      document.getElementById('import-upload-z').classList.add('has');
+      document.getElementById('import-row-count').textContent = parsed.length;
+      document.getElementById('import-preview').style.display = 'block';
+    } catch(err) {
+      showToast('❌ Could not read file: ' + err.message, '#c8102e', 7000);
+      console.error('import parse error:', err);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function cancelImport() {
+  _importRows = [];
+  document.getElementById('import-file-input').value = '';
+  document.getElementById('import-upload-label').textContent = '📄 Click to choose an .xlsx / .xls file';
+  document.getElementById('import-upload-z').classList.remove('has');
+  document.getElementById('import-preview').style.display = 'none';
+}
+
+function openImportPwdModal() {
+  if (!_importRows.length) { showToast('Choose a file first.', '#d97706', 4000); return; }
+  if (!CONFIG.APPS_SCRIPT_URL || CONFIG.APPS_SCRIPT_URL === '') { showToast('❌ No backend configured. Set APPS_SCRIPT_URL in CONFIG.', '#c8102e', 6000); return; }
+  _pwdAction = 'import';
+  document.getElementById('pwd-action-label').textContent = 'Import';
+  document.getElementById('pwd-action-desc').textContent = 'push';
+  document.getElementById('pwd-college-label').textContent = _importRows.length + ' rows';
+  document.getElementById('pwd-college-desc').textContent = _importRows.length + ' rows';
+  document.getElementById('pwd-action-suffix').textContent = ' to the Google Sheet';
+  document.getElementById('pwd-confirm-btn').textContent = 'Import';
+  document.getElementById('import-progress').style.display = 'none';
+  document.getElementById('pwd-modal').classList.add('open');
+  document.getElementById('admin-pwd-input').value = '';
+  document.getElementById('pwd-err').style.display = 'none';
+  document.getElementById('admin-pwd-input').focus();
+}
+
+function sleep(ms) { return new Promise(function(res){ setTimeout(res, ms); }); }
+
+function importKey(p) {
+  return (p.projectTitle||'').trim().toLowerCase() + '|' + (p.piName||'').trim().toLowerCase() + '|' + (p.yearStart||'').trim();
+}
+
+function runBulkImport() {
+  var progEl = document.getElementById('import-progress');
+  progEl.style.display = 'block';
+  sendImportBatch(_importRows.slice(), 1, _importRows.length);
+}
+
+// Sends rows ONE AT A TIME with a real gap between each — Apps Script has no
+// lock on the sheet, so firing requests too fast makes writes overlap and
+// silently drop rows (no-cors means we never see the error). After a pass,
+// re-fetch the sheet and retry only the rows that didn't actually land.
+async function sendImportBatch(rows, attempt, totalOriginal) {
+  var progEl = document.getElementById('import-progress');
+  var n = rows.length;
+  for (var i = 0; i < rows.length; i++) {
+    var pub = rows[i];
+    progEl.textContent = 'Attempt ' + attempt + ': sending row ' + (i+1) + ' / ' + n + '...';
+    try {
+      await fetch(CONFIG.APPS_SCRIPT_URL, {
+        method: 'POST', mode: 'no-cors', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({action:'submit', data: pub})
+      });
+    } catch (e) { /* no-cors hides errors; verification pass below catches real drops */ }
+    await sleep(900); // give Apps Script time to finish the write before the next one
+  }
+
+  progEl.textContent = 'Verifying rows landed in the sheet...';
+  await sleep(2000);
+  await loadRecords();
+
+  var existingKeys = allRecords.map(importKey);
+  var missing = rows.filter(function(p){ return existingKeys.indexOf(importKey(p)) === -1; });
+
+  if (missing.length && attempt < 4) {
+    showToast('⚠️ ' + missing.length + '/' + n + ' rows missing — retrying slower (attempt ' + (attempt+1) + ')...', '#d97706', 6000);
+    await sleep(1500);
+    return sendImportBatch(missing, attempt + 1, totalOriginal);
+  }
+
+  progEl.style.display = 'none';
+  if (missing.length) {
+    showToast('❌ ' + missing.length + '/' + totalOriginal + ' rows still missing after ' + attempt + ' tries. They\'re kept loaded — hit "Push to Google Sheet" again to retry just those.', '#c8102e', 10000);
+    _importRows = missing;
+    document.getElementById('import-row-count').textContent = missing.length;
+    document.getElementById('import-upload-label').textContent = '⚠️ ' + missing.length + ' rows still need pushing';
+    document.getElementById('import-preview').style.display = 'block';
+  } else {
+    showToast('✅ All ' + totalOriginal + ' rows confirmed in the Google Sheet!', '#16a34a', 6000);
+    cancelImport();
+  }
 }
 
 function xlsxDownload(wb, filename) {
@@ -1462,9 +1819,9 @@ function generateExcel(college) {
     'Funding Type','Funding Agency','Total Budget (₹)','1st Installment (₹)','1st Installment Date','Additional Installments',
     'Funded Intra/Seed','Intra/Seed Amount (₹)','Date of Sanction',
     'Project Imprint - First','Project Imprint - Second','Project Imprint - Third',
-    'Publications','Patents','Copyrights','Awards','Submitted Date'
+    'Publications','Patents','Copyrights','Awards','Status / Remark & Action Plan','Submitted Date'
   ];
-  var colWidths = [6,42,18,12,10,11,14,22,22,22,10,40,12,12,18,14,16,16,16,12,22,14,14,16,28,14,16,14,28,28,28,50,40,30,30,18];
+  var colWidths = [6,42,18,12,10,11,14,22,22,22,10,40,12,12,18,14,16,16,16,12,22,14,14,16,28,14,16,14,28,28,28,50,40,30,30,50,18];
 
   var rowData = recs.map(function(p, i) {
     return [
@@ -1475,7 +1832,7 @@ function generateExcel(college) {
       p.fundingType||'', p.fundAgency||'', p.fundTotal||'', p.inst1Amount||'', p.inst1Date||'', p.additionalInstallments||'',
       p.fundedIntra||'', p.intraAmount||'', p.intraSanctionDate||'',
       p.imprintYear1||'', p.imprintYear2||'', p.imprintYear3||'',
-      p.publications||'', p.patents||'', p.copyrights||'', p.awards||'', p.submittedAt||''
+      p.publications||'', p.patents||'', p.copyrights||'', p.awards||'', p.statusRemarks||'', p.submittedAt||''
     ];
   });
 
